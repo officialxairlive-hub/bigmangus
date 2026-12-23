@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import EnquireButton from "@/components/EnquireButton";
-import { CallIcon } from "@/components/icons";
+import { CallIcon, PhoneIcon } from "@/components/icons";
 import type { ProductVariantGroup } from "@/lib/products";
 import { BRAND } from "@/lib/site";
 import s from "@/styles/storefront.module.css";
@@ -106,7 +106,7 @@ export default function ProductActionsWithVariants({
           href={BRAND.phoneHref}
           aria-label={`Call ${BRAND.phone}`}
         >
-          <CallIcon />
+          <PhoneIcon width={20} height={20} />
         </a>
         <EnquireButton
           id={refCode}

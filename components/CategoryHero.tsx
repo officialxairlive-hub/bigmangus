@@ -1,4 +1,5 @@
 import Image from "next/image";
+import MobileBackButton from "@/components/MobileBackButton";
 import type { Category } from "@/lib/categories";
 import c from "@/styles/category.module.css";
 
@@ -30,6 +31,9 @@ export default function CategoryHero({
       <div className={c.heroScrim} aria-hidden />
 
       <div className={c.heroInner}>
+        <div style={{ marginBottom: 12 }}>
+          <MobileBackButton fallbackHref="/store" label="Back" onDark />
+        </div>
         <p className={c.heroDeptBadge}>
           {category.name.toUpperCase()}
         </p>

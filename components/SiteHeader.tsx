@@ -423,19 +423,17 @@ export default function SiteHeader() {
                 </svg>
               </a>
 
-              {/* The one action the shop actually offers. There is no cart —
-                  every line is quoted on enquiry — so this is the enquiry. */}
+              {/* Icon-only WhatsApp button matching Instagram & YouTube */}
               <a
-                className={s.waBtn}
+                className={s.socialBtn}
                 href={`https://wa.me/${brand.whatsappNumber}?text=${encodeURIComponent(
                   `Hello ${brand.name}, I would like to make an enquiry.`,
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Enquire on WhatsApp"
+                aria-label="WhatsApp"
               >
                 <WhatsAppIcon className={s.waGlyph} />
-                <span className={s.waLabel}>Enquire</span>
               </a>
 
               <button

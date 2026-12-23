@@ -996,10 +996,10 @@
 
 @media (max-width: 899px) {
   .bar {
-    background: rgba(12, 12, 14, 0.84) !important;
-    backdrop-filter: saturate(180%) blur(18px);
-    -webkit-backdrop-filter: saturate(180%) blur(18px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: #000000 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
   }
 
   .barInner {
@@ -1013,7 +1013,7 @@
     width: auto !important;
   }
 
-  /* Bottom App Dock already handles Home, Store, Search, Call & WhatsApp */
+  /* Bottom App Dock handles Home, Store, Search, Training & Contact */
   .searchBtn,
   .waBtn,
   .socialBtn {
@@ -1023,9 +1023,9 @@
   .menuBtn {
     width: 40px !important;
     height: 40px !important;
-    border-radius: 12px !important;
-    background: rgba(255, 255, 255, 0.12) !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 0 !important;
+    background: #000000 !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
     display: inline-flex !important;
     flex-direction: column;
     align-items: center;
@@ -1035,10 +1035,10 @@
   }
 
   .menuBtn span {
-    background: #ffffff !important;
+    background: #f5c842 !important;
     width: 18px !important;
     height: 2px !important;
-    border-radius: 999px;
+    border-radius: 0 !important;
   }
 }
 

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import MobileBackButton from "@/components/MobileBackButton";
 import { TOP_LEVEL } from "@/lib/categories";
 import cs from "@/styles/cinematic-store.module.css";
 
@@ -56,6 +57,9 @@ export default function CinematicStore() {
         </video>
         <div className={cs.heroScrim} />
         <div className={cs.heroInner}>
+          <div style={{ marginBottom: 12 }}>
+            <MobileBackButton fallbackHref="/" label="Back" onDark />
+          </div>
           <p className={cs.heroEye}>The Arsenal</p>
           <h1 className={cs.heroTitle}>SHOP BY DEPARTMENT</h1>
           <div className={cs.heroRule} />

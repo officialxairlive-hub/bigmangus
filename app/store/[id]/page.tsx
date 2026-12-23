@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import MobileBackButton from "@/components/MobileBackButton";
 import ProductActionsWithVariants from "@/components/ProductActionsWithVariants";
 import ProductGallery from "@/components/ProductGallery";
 import SiteFooter from "@/components/SiteFooter";
@@ -56,6 +57,12 @@ export default async function ProductPage({
       <SiteHeader />
 
       <main className={s.page}>
+        <div className={s.mobileBackWrap}>
+          <MobileBackButton
+            fallbackHref={categoryHrefForFamily(product.family)}
+            label="Back"
+          />
+        </div>
         <nav className={s.crumbs} aria-label="Breadcrumb">
           {/* Each step is a real 44px target, and the first one reads as the
               way out rather than as another crumb. */}

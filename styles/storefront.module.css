@@ -2157,13 +2157,27 @@
   padding: clamp(14px, 2.4vw, 38px);
 }
 
+.mobileBackWrap {
+  display: none;
+}
+
 @media (max-width: 899px) {
+  .mobileBackWrap {
+    display: block;
+    padding: 12px 16px 4px;
+  }
+
+  .crumbs {
+    display: none;
+  }
+
   .pdp {
-    padding: 14px 16px calc(104px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 16px calc(128px + env(safe-area-inset-bottom, 0px));
   }
 
   .pdpShot {
     margin-bottom: 16px;
+    border-radius: 0;
   }
 
   .pdpName {
@@ -2181,6 +2195,7 @@
     width: 100%;
     min-height: 48px;
     justify-content: center;
+    border-radius: 0;
   }
 }
 

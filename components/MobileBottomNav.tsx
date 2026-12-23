@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PhoneIcon, SearchIcon, WhatsAppIcon } from "@/components/icons";
-import { BRAND } from "@/lib/site";
-import { generalEnquiryLink } from "@/lib/enquiry";
+import { SearchIcon } from "@/components/icons";
 import { PRODUCTS } from "@/lib/products";
 import s from "@/styles/mobile-nav.module.css";
 
@@ -23,6 +21,25 @@ function BagIcon({ className }: { className?: string }) {
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M6 8h12l1 12H5L6 8z" />
       <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+    </svg>
+  );
+}
+
+function TrainingIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+function ContactIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 7l9 6 9-6" />
     </svg>
   );
 }
@@ -90,6 +107,8 @@ export default function MobileBottomNav() {
 
   const isHome = pathname === "/";
   const isStore = pathname.startsWith("/store");
+  const isTraining = pathname.startsWith("/training");
+  const isContact = pathname.startsWith("/contact");
 
   return (
     <>
@@ -115,21 +134,21 @@ export default function MobileBottomNav() {
           <span>Search</span>
         </button>
 
-        <a href={BRAND.phoneHref} className={s.item}>
-          <PhoneIcon className={s.icon} />
-          <span>Call</span>
-        </a>
-
-        <a
-          href={generalEnquiryLink()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${s.item} ${s.itemCta}`}
-          aria-label="Enquire on WhatsApp"
+        <Link
+          href="/training#specialized-training"
+          className={`${s.item} ${isTraining ? s.itemActive : ""}`}
         >
-          <WhatsAppIcon className={s.icon} />
-          <span>WhatsApp</span>
-        </a>
+          <TrainingIcon className={s.icon} />
+          <span>Training</span>
+        </Link>
+
+        <Link
+          href="/contact"
+          className={`${s.item} ${isContact ? s.itemActive : ""}`}
+        >
+          <ContactIcon className={s.icon} />
+          <span>Contact</span>
+        </Link>
       </nav>
 
       {searchOpen && (

@@ -53,13 +53,24 @@ export function readHomeContent(): HomeContent {
       );
 
     return {
-      hero: { ...DEFAULT_HOME_CONTENT.hero, ...parsed.hero },
+      hero: {
+        ...DEFAULT_HOME_CONTENT.hero,
+        ...parsed.hero,
+        secondary:
+          parsed.hero.secondary?.href === "/training"
+            ? { ...parsed.hero.secondary, href: "/training#specialized-training" }
+            : parsed.hero.secondary ?? DEFAULT_HOME_CONTENT.hero.secondary,
+      },
       rows,
       tilesSection: {
         ...DEFAULT_HOME_CONTENT.tilesSection,
         ...parsed.tilesSection,
         tiles:
-          Array.isArray(parsed.tilesSection?.tiles) && parsed.tilesSection.tiles.length
+          Array.isArray(parsed.tilesSection?.tiles) &&
+          parsed.tilesSection.tiles.length &&
+          !parsed.tilesSection.tiles.some((t) =>
+            String(t?.img || "").startsWith("/photos/ref/"),
+          )
             ? parsed.tilesSection.tiles
             : DEFAULT_HOME_CONTENT.tilesSection.tiles,
       },

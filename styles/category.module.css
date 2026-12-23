@@ -1890,12 +1890,10 @@
   }
 }
 
-/* Modern rounded pill chips on desktop & tablet */
+/* Avoid duplicating Type & Brand filters: desktop uses the clean left sidebar (.rail),
+   and mobile uses the slide-in Filters sheet (.filterBtn). */
 .pillsBar {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 0 18px;
+  display: none !important;
 }
 
 .pillGroup {

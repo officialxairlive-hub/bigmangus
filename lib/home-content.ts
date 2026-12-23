@@ -180,7 +180,7 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
     overlay: 0.12,
     slogan: "The Right Gear. No Guesswork.",
     primary: { label: "Explore Store", href: "/store" },
-    secondary: { label: "Enquire for Training", href: "/training" },
+    secondary: { label: "Enquire for Training", href: "/training#specialized-training" },
   },
   rows: [
     {
@@ -224,23 +224,23 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
     tiles: [
       {
         href: "/store/shooting",
-        img: "/photos/ref/range-bench.webp",
-        focus: "50% 64%",
+        img: "/categories/shooting.jpg",
+        focus: "50% 45%",
         title: "Shooting",
         sub: "Air pistols, rifles, pellets and gun care.",
         cta: "Shop Shooting",
       },
       {
         href: "/store/edc",
-        img: "/photos/ref/edc-flatlay.webp",
-        focus: "50% 46%",
+        img: "/categories/edc.jpg",
+        focus: "50% 50%",
         title: "EDC",
         sub: "Belts, pouches and the kit that earns its place.",
         cta: "Shop EDC",
       },
       {
         href: "/store/storage",
-        img: "/photos/ref/ammo-case.webp",
+        img: "/categories/storage.jpg",
         focus: "50% 50%",
         title: "Storage",
         sub: "Hard cases, padded bags and boxes.",
@@ -248,7 +248,7 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
       },
       {
         href: "/store/self-defence",
-        img: "/photos/ref/bats.webp",
+        img: "/categories/self-defence.jpg",
         focus: "50% 50%",
         title: "Self-Defence",
         sub: "Personal safety and responsible handling.",
