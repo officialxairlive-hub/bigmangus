@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import { CloseIcon, SearchIcon } from "@/components/icons";
+import { useLiveProducts } from "@/components/LiveProductsProvider";
 import type { Category } from "@/lib/categories";
 import type { Product } from "@/lib/products";
 import c from "@/styles/category.module.css";
@@ -32,10 +33,35 @@ interface CategoryBrowserProps {
 
 export default function CategoryBrowser({
   category,
-  products,
-  subcategories,
-  brands,
+  products: initialProducts,
+  subcategories: initialSubcategories,
+  brands: initialBrands,
 }: CategoryBrowserProps) {
+  const { products: liveProducts, loaded } = useLiveProducts();
+  const products = useMemo(
+    () =>
+      loaded
+        ? liveProducts.filter((p) => p.cats.includes(category.slug))
+        : initialProducts,
+    [loaded, liveProducts, category.slug, initialProducts]
+  );
+  const subcategories = useMemo(() => {
+    if (!loaded) return initialSubcategories;
+    const seen: string[] = [];
+    for (const p of products) {
+      if (!seen.includes(p.type)) seen.push(p.type);
+    }
+    return seen;
+  }, [loaded, products, initialSubcategories]);
+  const brands = useMemo(() => {
+    if (!loaded) return initialBrands;
+    const seen: string[] = [];
+    for (const p of products) {
+      if (!seen.includes(p.brand)) seen.push(p.brand);
+    }
+    return seen.sort((a, b) => a.localeCompare(b));
+  }, [loaded, products, initialBrands]);
+
   const [types, setTypes] = useState<string[]>([]);
   const [brandSel, setBrandSel] = useState<string[]>([]);
   const [sort, setSort] = useState<SortKey>("featured");

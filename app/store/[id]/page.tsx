@@ -9,12 +9,11 @@ import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { ArrowIcon } from "@/components/icons";
 import { PRODUCTS, byId, inFamily, FAMILY_LABELS } from "@/lib/products";
+import { fetchPublicProductById, fetchPublicProducts } from "@/lib/supabase-data";
 import { categoryHrefForFamily } from "@/lib/categories";
 import s from "@/styles/storefront.module.css";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ id: p.id }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -22,7 +21,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const p = byId(id);
+  const p = (await fetchPublicProductById(id)) ?? byId(id);
   if (!p) return { title: "Not found — Big Man Guns" };
   return {
     title: `${p.name} — Big Man Guns`,
@@ -36,16 +35,19 @@ export default async function ProductPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const product = byId(id);
+  const liveAll = (await fetchPublicProducts()) ?? PRODUCTS;
+  const product = liveAll.find((p) => p.id === id) ?? (await fetchPublicProductById(id)) ?? byId(id);
   if (!product) notFound();
 
   /* Same category first. Snap Caps and the Ammo Box are each the only line in
      their family, so without a fallback their pages end with no way onward —
      the grid picks up whatever else is in the shop instead. */
-  const sameFamily = inFamily(product.family).filter((p) => p.id !== product.id);
+  const sameFamily = liveAll.filter(
+    (p) => p.family === product.family && p.id !== product.id
+  );
   const related = sameFamily.length
     ? sameFamily.slice(0, 4)
-    : PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4);
+    : liveAll.filter((p) => p.id !== product.id).slice(0, 4);
   const relatedTitle = sameFamily.length
     ? `More in ${FAMILY_LABELS[product.family]}`
     : "More from the store";

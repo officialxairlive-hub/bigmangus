@@ -23,6 +23,7 @@ import {
   childrenOf,
   type Category,
 } from "@/lib/categories";
+import { useLiveProducts } from "@/components/LiveProductsProvider";
 import { PRODUCTS } from "@/lib/products";
 import c from "@/styles/category.module.css";
 import s from "@/styles/storefront.module.css";
@@ -79,6 +80,8 @@ const FEATURED_COLLECTIONS = [
 ];
 
 export default function StoreDirectory() {
+  const { products: liveProducts, loaded } = useLiveProducts();
+  const activeProducts = loaded ? liveProducts : PRODUCTS;
   const [q, setQ] = useState("");
   const [filterSlug, setFilterSlug] = useState<string>("all");
 
@@ -98,12 +101,12 @@ export default function StoreDirectory() {
   const hits = useMemo(() => {
     const needle = q.trim().toLowerCase();
     if (!needle) return [];
-    return PRODUCTS.filter((p) =>
+    return activeProducts.filter((p) =>
       `${p.brand} ${p.name} ${p.spec} ${p.type} ${p.id}`
         .toLowerCase()
         .includes(needle),
     );
-  }, [q]);
+  }, [q, activeProducts]);
 
   const searching = q.trim().length > 0;
 
@@ -200,7 +203,9 @@ export default function StoreDirectory() {
             <span className={s.catFilterCount}>{TOP_LEVEL.length}</span>
           </button>
           {TOP_LEVEL.map((cat) => {
-            const n = categoryCount(cat);
+            const n = loaded
+              ? liveProducts.filter((p) => p.cats.includes(cat.slug)).length
+              : categoryCount(cat);
             return (
               <button
                 key={cat.slug}
@@ -219,7 +224,9 @@ export default function StoreDirectory() {
       {/* Main Categories Grid with High-Res AI Photography */}
       <ul className={s.directoryGrid}>
         {displayedCategories.map((cat, idx) => {
-          const n = categoryCount(cat);
+          const n = loaded
+            ? liveProducts.filter((p) => p.cats.includes(cat.slug)).length
+            : categoryCount(cat);
           const subcats = childrenOf(cat.slug);
           const thumbnailSrc = cat.thumbnail || cat.hero;
           const deptIndex = String(idx + 1).padStart(2, "0");

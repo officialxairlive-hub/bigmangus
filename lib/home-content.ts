@@ -360,7 +360,10 @@ function hash(s: string): number {
   return h;
 }
 
-export type RowEntry = { product: Product; fromOther: boolean };
+export type RowEntry = {
+  product: Product & { featuredHot?: boolean };
+  fromOther: boolean;
+};
 
 /**
  * Build a row from its category.
@@ -370,7 +373,13 @@ export type RowEntry = { product: Product; fromOther: boolean };
  * category it actually belongs to. The order of the top-up is derived from the
  * row id, so it looks varied across rows but is identical on every render.
  */
-export function buildRow(row: HomeRow): RowEntry[] {
+export function buildRow(
+  row: HomeRow,
+  sourceProducts: (Product & { featuredHot?: boolean })[] = PRODUCTS,
+): RowEntry[] {
+  const inRowFamily = (family: ProductFamily) =>
+    sourceProducts.filter((p) => p.family === family);
+
   // A marquee loops through everything it is given.
   //
   // This is checked BEFORE `pick`, deliberately. `pick` is a shortlist and a
@@ -380,28 +389,32 @@ export function buildRow(row: HomeRow): RowEntry[] {
   // exactly the failure that had "Hot Today" showing four products and no
   // movement.
   if (row.marquee) {
-    return (row.family === "all" ? PRODUCTS : inFamily(row.family)).map(
-      (product) => ({ product, fromOther: false }),
-    );
+    const base =
+      row.family === "all" ? sourceProducts : inRowFamily(row.family);
+    const list =
+      row.id === "hot"
+        ? base.filter((p) => p.featuredHot !== false)
+        : base;
+    return list.map((product) => ({ product, fromOther: false }));
   }
 
   // An explicit pick is the whole row. No filling, no rotation, no tags.
   if (row.pick?.length) {
     return row.pick
-      .map((id) => PRODUCTS.find((p) => p.id === id))
-      .filter((p): p is Product => Boolean(p))
+      .map((id) => sourceProducts.find((p) => p.id === id))
+      .filter((p): p is Product & { featuredHot?: boolean } => Boolean(p))
       .map((product) => ({ product, fromOther: false }));
   }
 
   const count = Math.max(ROW_COUNT_MIN, Math.min(ROW_COUNT_MAX, row.count));
-  const seed = row.family === "all" ? PRODUCTS : inFamily(row.family);
+  const seed = row.family === "all" ? sourceProducts : inRowFamily(row.family);
   const picked: RowEntry[] = seed
     .slice(0, count)
     .map((product) => ({ product, fromOther: false }));
 
   if (picked.length < count) {
     const used = new Set(picked.map((e) => e.product.id));
-    const rest = PRODUCTS.filter((p) => !used.has(p.id));
+    const rest = sourceProducts.filter((p) => !used.has(p.id));
     const offset = rest.length ? hash(row.id) % rest.length : 0;
     const rotated = [...rest.slice(offset), ...rest.slice(0, offset)];
     for (const product of rotated) {

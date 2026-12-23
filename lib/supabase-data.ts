@@ -84,7 +84,9 @@ export function productToRow(
   };
 }
 
-export async function fetchAllProductsAdmin(): Promise<Product[]> {
+export type LiveProduct = Product & { featuredHot?: boolean };
+
+export async function fetchAllProductsAdmin(): Promise<LiveProduct[]> {
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("products")
@@ -93,6 +95,40 @@ export async function fetchAllProductsAdmin(): Promise<Product[]> {
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data as DbProductRow[]).map(rowToProduct);
+}
+
+/** Public storefront fetch — returns studio-ready products from Supabase. */
+export async function fetchPublicProducts(): Promise<LiveProduct[] | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq("studio_ready", true)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+    if (error || !data) return null;
+    return (data as DbProductRow[]).map(rowToProduct);
+  } catch {
+    return null;
+  }
+}
+
+/** Public storefront single product fetch — supports newly created & edited products live. */
+export async function fetchPublicProductById(id: string): Promise<LiveProduct | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq("id", id)
+      .eq("studio_ready", true)
+      .maybeSingle();
+    if (error || !data) return null;
+    return rowToProduct(data as DbProductRow);
+  } catch {
+    return null;
+  }
 }
 
 export async function saveProductDb(p: Product & { featuredHot?: boolean }): Promise<Product> {

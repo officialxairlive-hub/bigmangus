@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { buildRow, type HomeRow } from "@/lib/home-content";
+import { useLiveProducts } from "@/components/LiveProductsProvider";
 import { revealOnScroll } from "@/lib/reveal";
 import { FAMILY_LABELS } from "@/lib/products";
 import { categoryHrefForFamily } from "@/lib/categories";
@@ -34,7 +35,8 @@ export default function ProductRow({
   /** What that link says. The landing page asks for "Go to Store". */
   viewAllLabel?: string;
 }) {
-  const entries = buildRow(row);
+  const { products: liveProducts } = useLiveProducts();
+  const entries = buildRow(row, liveProducts);
   const ref = useRef<HTMLDivElement>(null);
 
   /* Staggered entrance. `data-reveal` is set from JS, so with JavaScript off

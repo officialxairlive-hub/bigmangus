@@ -93,6 +93,7 @@ export const viewport: Viewport = {
 };
 
 import AgeDisclaimer from "@/components/AgeDisclaimer";
+import { LiveProductsProvider } from "@/components/LiveProductsProvider";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import ScrollReset from "@/components/ScrollReset";
 import StoreShortcut from "@/components/StoreShortcut";
@@ -139,11 +140,13 @@ export default function RootLayout({
         {/* Both are behaviour-only and render nothing. ScrollReset is in the
             root layout so every route inherits it, not just the pages that
             remember to ask. */}
-        <ScrollReset />
-        <StoreShortcut />
-        <AgeDisclaimer />
-        {children}
-        <MobileBottomNav />
+        <LiveProductsProvider>
+          <ScrollReset />
+          <StoreShortcut />
+          <AgeDisclaimer />
+          {children}
+          <MobileBottomNav />
+        </LiveProductsProvider>
       </body>
     </html>
   );

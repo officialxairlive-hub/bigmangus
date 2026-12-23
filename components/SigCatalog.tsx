@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useLiveProducts } from "@/components/LiveProductsProvider";
 import SigProductCard from "@/components/SigProductCard";
-import { PRODUCTS, type Product } from "@/lib/products";
+import { type Product } from "@/lib/products";
 import { generalEnquiryLink } from "@/lib/enquiry";
 import { BRAND } from "@/lib/site";
 import s from "@/styles/sig-store.module.css";
@@ -21,6 +22,7 @@ export default function SigCatalog({
   heroSubtitle = "THE STANDARD FOR PRECISION ENGINEERING AND DESIGN EXCELLENCE",
   filterLabel = "FIREARMS",
 }: SigCatalogProps) {
+  const { products: PRODUCTS } = useLiveProducts();
   // Filter States
   const [selectedDepts, setSelectedDepts] = useState<string[]>(
     initialCategorySlug ? [initialCategorySlug] : []
@@ -77,11 +79,11 @@ export default function SigCatalog({
 
   const allModels = useMemo(() => {
     return Array.from(new Set(PRODUCTS.map((p) => p.name))).sort();
-  }, []);
+  }, [PRODUCTS]);
 
   const allBrands = useMemo(() => {
     return Array.from(new Set(PRODUCTS.map((p) => p.brand))).sort();
-  }, []);
+  }, [PRODUCTS]);
 
   const allPowerplants = ["CO₂ Blowback", "PCP Match Air", "Spring Piston", "Inert Training"];
   const allCalibres = [".177 (4.5mm) Match", "Steel BB", "Training Alloy"];
@@ -142,6 +144,7 @@ export default function SigCatalog({
       return 0; // Default order
     });
   }, [
+    PRODUCTS,
     selectedDepts,
     selectedModels,
     selectedBrands,

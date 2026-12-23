@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { buildRow, type HomeRow } from "@/lib/home-content";
+import { useLiveProducts } from "@/components/LiveProductsProvider";
 import { revealOnScroll } from "@/lib/reveal";
 import { FAMILY_LABELS } from "@/lib/products";
 import { ArrowIcon } from "./icons";
@@ -65,7 +66,8 @@ const HOLD_MS = 450;
  * the compositor.
  */
 export default function MarqueeRow({ row }: { row: HomeRow }) {
-  const entries = buildRow(row);
+  const { products: liveProducts } = useLiveProducts();
+  const entries = buildRow(row, liveProducts);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   /*

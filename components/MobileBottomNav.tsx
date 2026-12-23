@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLiveProducts } from "@/components/LiveProductsProvider";
 import { SearchIcon } from "@/components/icons";
-import { PRODUCTS } from "@/lib/products";
 import s from "@/styles/mobile-nav.module.css";
 
 function HomeIcon({ className }: { className?: string }) {
@@ -58,6 +58,7 @@ const QUICK_CATS = [
  * instant live product search sheet that works on every page.
  */
 export default function MobileBottomNav() {
+  const { products: liveProducts } = useLiveProducts();
   const pathname = usePathname();
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -86,13 +87,13 @@ export default function MobileBottomNav() {
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    if (!needle) return PRODUCTS.slice(0, 6);
-    return PRODUCTS.filter((p) =>
+    if (!needle) return liveProducts.slice(0, 6);
+    return liveProducts.filter((p) =>
       `${p.name} ${p.brand} ${p.spec} ${p.type} ${p.sku ?? ""} ${p.fitment ?? ""} ${p.cats.join(" ")}`
         .toLowerCase()
         .includes(needle)
     );
-  }, [q]);
+  }, [q, liveProducts]);
 
   if (!pathname) return null;
   if (pathname.startsWith("/admin")) return null;
