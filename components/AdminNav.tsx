@@ -2,24 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useProducts } from "@/lib/products-store";
 import s from "@/styles/admin/admin.module.css";
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Dashboard" },
-  { href: "/admin/homepage", label: "Edit Website (All Sections)" },
-  { href: "/admin/inventory", label: "Product Inventory" },
+  { href: "/admin/inventory", label: "Products & Photos", badge: true },
+  { href: "/admin/homepage", label: "Homepage Sections" },
   { href: "/admin/blog", label: "Journal & Articles" },
   { href: "/admin/enquiries", label: "Customer Enquiries" },
 ];
 
 export default function AdminNav() {
   const pathname = usePathname();
+  const products = useProducts();
+  const verifyCount = products.filter((p) => p.needsVerification).length;
 
   return (
     <aside className={s.sidebar}>
       <div className={s.sidebarHeader}>
         <div className={s.sidebarTitle}>Big Man Guns</div>
-        <div className={s.sidebarSub}>Site Control Panel</div>
+        <div className={s.sidebarSub}>Store Admin Panel</div>
       </div>
 
       <nav className={s.navList} aria-label="Admin navigation">
@@ -33,16 +36,36 @@ export default function AdminNav() {
               key={item.href}
               href={item.href}
               className={`${s.navLink} ${active ? s.navLinkActive : ""}`}
+              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}
             >
-              {item.label}
+              <span>{item.label}</span>
+              {item.badge && verifyCount > 0 && (
+                <span
+                  title={`${verifyCount} products flagged for verification`}
+                  style={{
+                    background: "rgba(245, 200, 66, 0.2)",
+                    color: "#f5c842",
+                    border: "1px solid rgba(245, 200, 66, 0.45)",
+                    borderRadius: 999,
+                    padding: "1px 7px",
+                    fontSize: 11,
+                    fontWeight: 700,
+                  }}
+                >
+                  {verifyCount}
+                </span>
+              )}
             </Link>
           );
         })}
       </nav>
 
-      <div className={s.sidebarFoot}>
+      <div className={s.sidebarFoot} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <Link href="/store" className={s.navLink} target="_blank" rel="noreferrer">
+          Preview Storefront ↗
+        </Link>
         <Link href="/" className={s.navLink} target="_blank" rel="noreferrer">
-          Open Live Website ↗
+          Open Live Homepage ↗
         </Link>
       </div>
     </aside>

@@ -5,7 +5,7 @@ import { usePosts } from "@/lib/blog-store";
 import { formatStamp } from "@/lib/dates";
 import { useHomeContent } from "@/lib/home-store";
 import { useLeads } from "@/lib/leads";
-import { PRODUCTS } from "@/lib/products";
+import { useProducts } from "@/lib/products-store";
 import s from "@/styles/admin/admin.module.css";
 
 const SECTION_LINKS = [
@@ -45,8 +45,12 @@ export default function AdminDashboard() {
   const home = useHomeContent();
   const posts = usePosts(true);
   const leads = useLeads();
+  const products = useProducts();
 
-  const publishedCount = posts.filter((p) => p.published).length;
+  const publishedPosts = posts.filter((p) => p.published).length;
+  const studioCount = products.filter((p) => p.studioReady).length;
+  const verifyCount = products.filter((p) => p.needsVerification).length;
+  const missingStudio = products.length - studioCount;
   const visibleRowsCount = home.rows.filter((r) => r.visible).length;
   const activeSectionsCount =
     1 +
@@ -60,23 +64,36 @@ export default function AdminDashboard() {
     <div>
       <h1 className={s.pageTitle}>Dashboard Overview</h1>
       <p className={s.pageLede}>
-        Manage your storefront sections, catalogue, journal articles, and customer enquiries from one place.
+        Manage your products, photos, storefront sections, journal articles, and customer enquiries from one place.
       </p>
 
       <div className={s.grid}>
-        <div className={s.card}>
-          <div className={s.cardTitle}>Products in Catalogue</div>
-          <div className={s.cardValue}>{PRODUCTS.length}</div>
-        </div>
+        <Link href="/admin/inventory" className={s.card} style={{ textDecoration: "none" }}>
+          <div className={s.cardTitle}>Products in Store</div>
+          <div className={s.cardValue}>{products.length}</div>
+          <div style={{ color: "#9ca3af", fontSize: 12, marginTop: 6 }}>Manage &amp; edit all →</div>
+        </Link>
+        <Link href="/admin/inventory?filter=missing-studio" className={s.card} style={{ textDecoration: "none" }}>
+          <div className={s.cardTitle}>Studio White-BG</div>
+          <div className={s.cardValue} style={{ color: "#34d399" }}>
+            {studioCount} <span style={{ fontSize: 15, color: "#9ca3af" }}>/ {products.length}</span>
+          </div>
+          <div style={{ color: "#9ca3af", fontSize: 12, marginTop: 6 }}>
+            {missingStudio > 0 ? `${missingStudio} still need studio BG →` : "All hero shots ready"}
+          </div>
+        </Link>
+        <Link href="/admin/inventory?filter=verify" className={s.card} style={{ textDecoration: "none" }}>
+          <div className={s.cardTitle}>Needs Verification</div>
+          <div className={s.cardValue} style={{ color: verifyCount > 0 ? "#fbbf24" : "#34d399" }}>
+            {verifyCount}
+          </div>
+          <div style={{ color: "#9ca3af", fontSize: 12, marginTop: 6 }}>Confirm caliber/model →</div>
+        </Link>
         <div className={s.card}>
           <div className={s.cardTitle}>Journal Articles</div>
           <div className={s.cardValue}>
-            {publishedCount} <span style={{ fontSize: 15, color: "#9ca3af" }}>/ {posts.length} total</span>
+            {publishedPosts} <span style={{ fontSize: 15, color: "#9ca3af" }}>/ {posts.length}</span>
           </div>
-        </div>
-        <div className={s.card}>
-          <div className={s.cardTitle}>Enquiries Logged</div>
-          <div className={s.cardValue}>{leads.length}</div>
         </div>
         <div className={s.card}>
           <div className={s.cardTitle}>Active Home Sections</div>

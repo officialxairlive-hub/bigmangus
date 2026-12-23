@@ -71,7 +71,11 @@ export function readHomeContent(): HomeContent {
         ...DEFAULT_HOME_CONTENT.socialReels,
         ...parsed.socialReels,
         reels:
-          Array.isArray(parsed.socialReels?.reels) && parsed.socialReels.reels.length
+          Array.isArray(parsed.socialReels?.reels) &&
+          parsed.socialReels.reels.length &&
+          !parsed.socialReels.reels.some((r) =>
+            String(r?.video || "").startsWith("/media/hero-seq-"),
+          )
             ? parsed.socialReels.reels
             : DEFAULT_HOME_CONTENT.socialReels.reels,
       },

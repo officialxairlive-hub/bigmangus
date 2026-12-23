@@ -91,9 +91,16 @@ export default async function ProductPage({
             <h1 className={s.pdpName}>{product.name}</h1>
             <p className={s.pdpSpec}>{product.spec}</p>
 
-            {/* No figure, by instruction. What is true is that it is quoted,
-                not that it costs nothing. */}
-            <p className={s.pdpPrice}>Quoted on enquiry</p>
+            {/* No figure, by instruction unless admin supplies one. */}
+            <p className={s.pdpPrice}>
+              {product.price ? product.price : "Quoted on enquiry"}
+            </p>
+
+            {product.description && (
+              <p className={s.pdpNote} style={{ marginTop: 12 }}>
+                {product.description}
+              </p>
+            )}
 
             <div className={s.pdpActions}>
               <EnquireButton id={product.id} name={product.name} />
@@ -105,7 +112,7 @@ export default async function ProductPage({
 
             <p className={s.pdpHandoff}>
               Pressing the button opens WhatsApp with{" "}
-              <strong>Ref {product.id}</strong> already written into the
+              <strong>Ref {product.sku || product.id}</strong> already written into the
               message, so we know exactly which piece you mean.
             </p>
 
@@ -118,25 +125,32 @@ export default async function ProductPage({
                 <dt>Category</dt>
                 <dd>{familyLabel}</dd>
               </div>
+              {product.fitment && (
+                <div className={s.specRow}>
+                  <dt>Fitment</dt>
+                  <dd>{product.fitment}</dd>
+                </div>
+              )}
               <div className={s.specRow}>
                 <dt>Configuration</dt>
                 <dd>{product.spec}</dd>
               </div>
               <div className={s.specRow}>
                 <dt>Reference</dt>
-                <dd>{product.id}</dd>
+                <dd>{product.sku || product.id}</dd>
               </div>
             </dl>
 
-            {/* The honest position: these numbers are known, and nobody has
-                given us the rest. Rather than print a plausible-looking
-                dimension, we say where they come from. */}
-            <p className={s.pdpNote}>
-              <strong>Full specifications on request.</strong> Dimensions,
-              weight, power source and what comes in the box are sent with your
-              quote. We would rather give you the manufacturer&apos;s real
-              figures than publish numbers nobody has verified.
-            </p>
+            {product.bulletSpecs && product.bulletSpecs.length > 0 && (
+              <div className={s.pdpNote}>
+                <strong>Key Specifications</strong>
+                <ul style={{ margin: "8px 0 0", paddingLeft: 18, lineHeight: 1.7 }}>
+                  {product.bulletSpecs.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
 
