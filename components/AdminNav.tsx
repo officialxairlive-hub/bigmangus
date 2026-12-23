@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { supabase, supabaseConfigured } from "@/lib/supabase";
 import { useProducts } from "@/lib/products-store";
 import s from "@/styles/admin/admin.module.css";
 
@@ -22,7 +23,9 @@ export default function AdminNav() {
     <aside className={s.sidebar}>
       <div className={s.sidebarHeader}>
         <div className={s.sidebarTitle}>Big Man Guns</div>
-        <div className={s.sidebarSub}>Store Admin Panel</div>
+        <div className={s.sidebarSub}>
+          {supabaseConfigured ? "Supabase Live Studio" : "Store Control Panel"}
+        </div>
       </div>
 
       <nav className={s.navList} aria-label="Admin navigation">
@@ -36,7 +39,12 @@ export default function AdminNav() {
               key={item.href}
               href={item.href}
               className={`${s.navLink} ${active ? s.navLinkActive : ""}`}
-              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 8,
+              }}
             >
               <span>{item.label}</span>
               {item.badge && verifyCount > 0 && (
@@ -67,6 +75,21 @@ export default function AdminNav() {
         <Link href="/" className={s.navLink} target="_blank" rel="noreferrer">
           Open Live Homepage ↗
         </Link>
+        {supabaseConfigured && (
+          <button
+            type="button"
+            className={s.navLink}
+            onClick={() => supabase?.auth.signOut()}
+            style={{
+              textAlign: "left",
+              width: "100%",
+              cursor: "pointer",
+              color: "#fca5a5",
+            }}
+          >
+            Sign Out
+          </button>
+        )}
       </div>
     </aside>
   );

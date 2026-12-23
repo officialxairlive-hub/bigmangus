@@ -4,14 +4,14 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
 
   images: {
-    /*
-     * Next only serves a `quality` that is on this list — anything else is
-     * silently coerced to the nearest allowed value. The hero asks for
-     * quality={90} and was quietly being served at 75, which is exactly the
-     * kind of thing nobody notices until the full-bleed art looks soft.
-     * 75 stays for the small grid thumbnails, which do not need the bytes.
-     */
     qualities: [75, 90],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "jjzfhgtrhijcqlfinxeg.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
+    ],
   },
 
   /*

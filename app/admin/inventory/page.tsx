@@ -15,28 +15,31 @@ import {
   exportProductsCsv,
   exportProductsJson,
   exportProductsTs,
-  hasProductEdits,
-  isEditedProduct,
-  isHiddenProduct,
-  resetAllProductEdits,
-  restoreProduct,
-  revertProductEdit,
   saveProduct,
   slugifyProductId,
   useProducts,
-  useProductsReady,
 } from "@/lib/products-store";
+import { supabaseConfigured } from "@/lib/supabase";
+import {
+  deleteProductDb,
+  deleteProductImage,
+  fetchAllProductsAdmin,
+  saveProductDb,
+  uploadProductImage,
+} from "@/lib/supabase-data";
 import s from "@/styles/admin/inventory.module.css";
+
+type AdminProduct = Product & { featuredHot?: boolean };
 
 type FilterMode =
   | "all"
   | "verify"
   | "missing-studio"
   | "studio"
+  | "hot"
   | "draft"
   | "ready"
-  | "published"
-  | "hidden";
+  | "published";
 
 const CATEGORY_OPTIONS: { slug: string; label: string }[] = [
   { slug: "shooting", label: "Shooting" },
@@ -75,7 +78,7 @@ function downloadFile(content: string, filename: string, mime: string) {
   URL.revokeObjectURL(url);
 }
 
-function emptyDraft(): Product {
+function emptyDraft(): AdminProduct {
   return {
     id: "",
     sku: "BMG-NEW-001",
@@ -89,6 +92,7 @@ function emptyDraft(): Product {
     family: "shooting",
     type: "Accessories",
     cats: ["shooting", "shooting-accessories"],
+    featuredHot: true,
     image: "",
     gallery: [],
     studioReady: false,
@@ -98,45 +102,11 @@ function emptyDraft(): Product {
   };
 }
 
-/** Compress uploaded local image to a lightweight JPEG data URL for browser storage. */
-async function fileToCompressedDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Could not read file."));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("Invalid image file."));
-      img.onload = () => {
-        const max = 960;
-        let { width, height } = img;
-        if (width > max || height > max) {
-          const ratio = Math.min(max / width, max / height);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return resolve(String(reader.result));
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, width, height);
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", 0.85));
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
 export default function InventoryManager() {
-  const ready = useProductsReady();
-  const allWithHidden = useProducts(true);
-  const activeProducts = useMemo(
-    () => allWithHidden.filter((p) => !ready || !isHiddenProduct(p.id)),
-    [allWithHidden, ready]
-  );
+  const localFallback = useProducts(true);
+  const [dbProducts, setDbProducts] = useState<AdminProduct[] | null>(null);
+  const [loadingDb, setLoadingDb] = useState(supabaseConfigured);
+  const [dbError, setDbError] = useState<string | null>(null);
 
   const [filter, setFilter] = useState<FilterMode>("all");
   const [family, setFamily] = useState<ProductFamily | "all">("all");
@@ -144,33 +114,49 @@ export default function InventoryManager() {
   const [view, setView] = useState<"grid" | "table">("grid");
 
   // Editor state
-  const [editing, setEditing] = useState<Product | null>(null);
+  const [editing, setEditing] = useState<AdminProduct | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [bulletsText, setBulletsText] = useState("");
   const [variantName, setVariantName] = useState("");
   const [variantOptionsText, setVariantOptionsText] = useState("");
   const [newImgUrl, setNewImgUrl] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const flash = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 2800);
+    window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3000);
   };
 
-  // Support deep links like /admin/inventory?filter=verify
+  // Load live catalog from Supabase
+  const refreshDb = async () => {
+    if (!supabaseConfigured) return;
+    setLoadingDb(true);
+    setDbError(null);
+    try {
+      const list = await fetchAllProductsAdmin();
+      setDbProducts(list as AdminProduct[]);
+    } catch (err) {
+      setDbError(err instanceof Error ? err.message : "Could not load Supabase products.");
+    } finally {
+      setLoadingDb(false);
+    }
+  };
+
   useEffect(() => {
+    refreshDb();
     const f = new URLSearchParams(window.location.search).get("filter") as FilterMode | null;
     if (
       f &&
-      ["all", "verify", "missing-studio", "studio", "draft", "ready", "published", "hidden"].includes(f)
+      ["all", "verify", "missing-studio", "studio", "hot", "draft", "ready", "published"].includes(f)
     ) {
       setFilter(f);
     }
   }, []);
 
-  // Close editor on Escape
   useEffect(() => {
     if (!editing) return;
     const onKey = (e: KeyboardEvent) => {
@@ -180,34 +166,35 @@ export default function InventoryManager() {
     return () => window.removeEventListener("keydown", onKey);
   }, [editing]);
 
+  const products: AdminProduct[] =
+    supabaseConfigured && dbProducts !== null ? dbProducts : (localFallback as AdminProduct[]);
+
   const counts = useMemo(() => {
-    const hidden = ready ? allWithHidden.filter((p) => isHiddenProduct(p.id)).length : 0;
-    const studio = activeProducts.filter((p) => p.studioReady).length;
-    const verify = activeProducts.filter((p) => p.needsVerification).length;
-    const readyCount = activeProducts.filter(
+    const studio = products.filter((p) => p.studioReady).length;
+    const verify = products.filter((p) => p.needsVerification).length;
+    const hot = products.filter((p) => p.featuredHot !== false).length;
+    const readyCount = products.filter(
       (p) => p.status === "ready" || p.status === "published"
     ).length;
-    const draftCount = activeProducts.filter((p) => (p.status ?? "draft") === "draft").length;
+    const draftCount = products.filter((p) => (p.status ?? "draft") === "draft").length;
     return {
-      total: activeProducts.length,
+      total: products.length,
       studio,
-      missingStudio: activeProducts.length - studio,
+      missingStudio: products.length - studio,
       verify,
+      hot,
       ready: readyCount,
       draft: draftCount,
-      hidden,
     };
-  }, [activeProducts, allWithHidden, ready]);
+  }, [products]);
 
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const source = filter === "hidden" ? allWithHidden : activeProducts;
-    return source.filter((p) => {
-      const hidden = ready && isHiddenProduct(p.id);
-      if (filter === "hidden" && !hidden) return false;
+    return products.filter((p) => {
       if (filter === "verify" && !p.needsVerification) return false;
       if (filter === "studio" && !p.studioReady) return false;
       if (filter === "missing-studio" && p.studioReady) return false;
+      if (filter === "hot" && p.featuredHot === false) return false;
       if (filter === "draft" && (p.status ?? "draft") !== "draft") return false;
       if (filter === "ready" && p.status !== "ready") return false;
       if (filter === "published" && p.status !== "published") return false;
@@ -217,11 +204,12 @@ export default function InventoryManager() {
         .toLowerCase()
         .includes(needle);
     });
-  }, [activeProducts, allWithHidden, filter, family, query, ready]);
+  }, [products, filter, family, query]);
 
-  function openEditor(p: Product) {
-    const clone: Product = {
+  function openEditor(p: AdminProduct) {
+    const clone: AdminProduct = {
       ...p,
+      featuredHot: p.featuredHot !== false,
       cats: [...(p.cats || [])],
       gallery: p.gallery?.length ? [...p.gallery] : p.image ? [p.image] : [],
       bulletSpecs: [...(p.bulletSpecs || [])],
@@ -239,8 +227,7 @@ export default function InventoryManager() {
   }
 
   function openNewProduct() {
-    const d = emptyDraft();
-    setEditing(d);
+    setEditing(emptyDraft());
     setBulletsText("");
     setVariantName("");
     setVariantOptionsText("");
@@ -249,25 +236,28 @@ export default function InventoryManager() {
     setIsNew(true);
   }
 
-  function handleSave(e: React.FormEvent) {
+  async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!editing) return;
     if (!editing.name.trim()) {
       flash("Please enter a product name.");
       return;
     }
-    const id = (editing.id.trim() || slugifyProductId(editing.name));
+
+    const id = editing.id.trim() || slugifyProductId(editing.name);
     const gallery = (editing.gallery || []).filter(Boolean);
-    const primary = editing.image && gallery.includes(editing.image)
-      ? editing.image
-      : gallery[0] || editing.image || "/products/catalog/placeholder.jpg";
+    const primary =
+      editing.image && gallery.includes(editing.image)
+        ? editing.image
+        : gallery[0] || editing.image || "";
+
     const existingSwatches = new Map<string, string>();
     (editing.variants?.[0]?.options || []).forEach((o) => {
       if (o.swatch) existingSwatches.set(o.label.toLowerCase(), o.swatch);
     });
     const parsedOpts = variantOptionsText
       .split(",")
-      .map((s) => s.trim())
+      .map((x) => x.trim())
       .filter(Boolean)
       .map((label) => {
         const swatch = existingSwatches.get(label.toLowerCase());
@@ -278,48 +268,83 @@ export default function InventoryManager() {
         ? [{ name: variantName.trim(), options: parsedOpts }]
         : undefined;
 
-    const finalProd: Product = {
+    const finalProd: AdminProduct = {
       ...editing,
       id,
       image: primary,
-      gallery: gallery.length ? gallery : [primary],
+      gallery: gallery.length ? gallery : primary ? [primary] : [],
       variants,
       bulletSpecs: bulletsText
         .split("\n")
         .map((line) => line.trim())
         .filter(Boolean),
     };
+
+    setSaving(true);
     try {
-      saveProduct(finalProd);
+      if (supabaseConfigured) {
+        const saved = (await saveProductDb(finalProd)) as AdminProduct;
+        setDbProducts((prev) => {
+          const list = prev ? [...prev] : [];
+          const i = list.findIndex((x) => x.id === saved.id);
+          if (i === -1) list.unshift(saved);
+          else list[i] = saved;
+          return list;
+        });
+        flash(`Saved "${saved.name}" to Supabase`);
+      } else {
+        saveProduct(finalProd);
+        flash(`Saved "${finalProd.name}" locally`);
+      }
       setEditing(null);
-      flash(isNew ? `Added "${finalProd.name}"` : `Saved "${finalProd.name}"`);
     } catch (err) {
       flash(err instanceof Error ? err.message : "Save failed.");
+    } finally {
+      setSaving(false);
     }
   }
 
   async function handleFileUpload(files: FileList | null) {
     if (!files || !files.length || !editing) return;
+    setUploading(true);
     try {
-      const added: string[] = [];
+      const pid = editing.id.trim() || slugifyProductId(editing.name || "product");
+      const uploadedUrls: string[] = [];
+
       for (const file of Array.from(files)) {
-        const dataUrl = await fileToCompressedDataUrl(file);
-        added.push(dataUrl);
+        if (supabaseConfigured) {
+          const url = await uploadProductImage(pid, file);
+          uploadedUrls.push(url);
+        } else {
+          const url = await new Promise<string>((resolve) => {
+            const r = new FileReader();
+            r.onload = () => resolve(String(r.result));
+            r.readAsDataURL(file);
+          });
+          uploadedUrls.push(url);
+        }
       }
+
       setEditing((prev) => {
         if (!prev) return prev;
-        const gallery = [...added, ...(prev.gallery || [])];
+        const gallery = [...uploadedUrls, ...(prev.gallery || [])];
         return {
           ...prev,
-          image: added[0],
+          image: uploadedUrls[0],
           gallery,
           studioReady: true,
         };
       });
       setActivePhotoIdx(0);
-      flash(`Added ${added.length} photo${added.length === 1 ? "" : "s"} & set as cover`);
+      flash(
+        supabaseConfigured
+          ? `Uploaded ${uploadedUrls.length} WebP image(s) to Supabase Storage!`
+          : `Added ${uploadedUrls.length} image(s) locally`
+      );
     } catch (err) {
-      flash(err instanceof Error ? err.message : "Could not upload image.");
+      flash(err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -334,10 +359,10 @@ export default function InventoryManager() {
     });
     setNewImgUrl("");
     setActivePhotoIdx(0);
-    flash("Added image path to gallery");
+    flash("Added image URL to gallery");
   }
 
-  function removeGalleryItem(idx: number) {
+  async function removeGalleryItem(idx: number) {
     if (!editing) return;
     const gallery = [...(editing.gallery || [])];
     const removed = gallery[idx];
@@ -345,13 +370,9 @@ export default function InventoryManager() {
     const nextImg = editing.image === removed ? gallery[0] || "" : editing.image;
     setEditing({ ...editing, gallery, image: nextImg });
     setActivePhotoIdx(Math.max(0, Math.min(idx, gallery.length - 1)));
-  }
-
-  function setCoverImage(url: string, idx: number) {
-    if (!editing) return;
-    setEditing({ ...editing, image: url });
-    setActivePhotoIdx(idx);
-    flash("Updated cover image — remember to Save");
+    if (supabaseConfigured && removed?.includes("/product-images/")) {
+      deleteProductImage(removed).catch(() => {});
+    }
   }
 
   function toggleCategory(slug: string) {
@@ -365,45 +386,41 @@ export default function InventoryManager() {
     if (!editing || isNew || !shown.length) return;
     const idx = shown.findIndex((p) => p.id === editing.id);
     if (idx === -1) return;
-    const next = shown[(idx + delta + shown.length) % shown.length];
-    openEditor(next);
+    openEditor(shown[(idx + delta + shown.length) % shown.length]);
   }
 
-  function handleHideOrDelete(p: Product) {
-    if (!window.confirm(`Hide / remove "${p.name}" from the catalog? You can restore shipped items anytime.`)) {
-      return;
+  async function handleDelete(p: AdminProduct) {
+    if (!window.confirm(`Delete "${p.name}" from the database permanently?`)) return;
+    try {
+      if (supabaseConfigured) {
+        await deleteProductDb(p.id);
+        setDbProducts((prev) => (prev ? prev.filter((x) => x.id !== p.id) : prev));
+        flash(`Deleted "${p.name}" from Supabase`);
+      } else {
+        deleteProduct(p.id);
+        flash(`Removed "${p.name}"`);
+      }
+      setEditing(null);
+    } catch (err) {
+      flash(err instanceof Error ? err.message : "Delete failed.");
     }
-    deleteProduct(p.id);
-    setEditing(null);
-    flash(`Removed "${p.name}"`);
   }
-
-  const localChanges = ready && hasProductEdits();
 
   return (
     <div className={s.wrap}>
-      {/* Header */}
       <header className={s.head}>
         <div>
           <h1 className={s.title}>Products &amp; Photos</h1>
           <p className={s.lede}>
-            Click any product card to edit its name, description, specs, categories, or cover photo.
-            Previous demo products have been replaced with your 29 organized items.
+            {supabaseConfigured
+              ? "Connected live to Supabase Database & Storage (Mumbai). Every edit and image upload saves immediately."
+              : "Click any product to edit details, images, variants, and storefront sections."}
           </p>
         </div>
         <div className={s.headActions}>
-          {localChanges && (
-            <button
-              type="button"
-              className={s.btnSubtle}
-              onClick={() => {
-                if (window.confirm("Reset all browser-local product edits back to the shipped catalog?")) {
-                  resetAllProductEdits();
-                  flash("Restored shipped catalog");
-                }
-              }}
-            >
-              Reset Edits
+          {supabaseConfigured && (
+            <button type="button" className={s.btnOutline} onClick={refreshDb}>
+              ↻ Refresh
             </button>
           )}
           <button
@@ -411,11 +428,11 @@ export default function InventoryManager() {
             className={s.btnOutline}
             onClick={() => {
               downloadFile(
-                exportProductsCsv(activeProducts),
+                exportProductsCsv(products),
                 "bigman-guns-products.csv",
                 "text/csv;charset=utf-8"
               );
-              flash("Downloaded bigman-guns-products.csv");
+              flash("Downloaded CSV");
             }}
           >
             Export CSV
@@ -425,11 +442,11 @@ export default function InventoryManager() {
             className={s.btnOutline}
             onClick={() => {
               downloadFile(
-                exportProductsJson(activeProducts),
+                exportProductsJson(products),
                 "bigman-guns-products.json",
                 "application/json"
               );
-              flash("Downloaded bigman-guns-products.json");
+              flash("Downloaded JSON");
             }}
           >
             Export JSON
@@ -439,14 +456,14 @@ export default function InventoryManager() {
             className={s.btnOutline}
             onClick={() => {
               downloadFile(
-                exportProductsTs(activeProducts),
+                exportProductsTs(products),
                 "products.ts",
                 "text/typescript;charset=utf-8"
               );
-              flash("Downloaded drop-in lib/products.ts");
+              flash("Downloaded products.ts");
             }}
           >
-            Export products.ts
+            Export .ts
           </button>
           <button type="button" className={s.btnGold} onClick={openNewProduct}>
             + Add Product
@@ -454,7 +471,13 @@ export default function InventoryManager() {
         </div>
       </header>
 
-      {/* Clickable KPI Summary */}
+      {dbError && (
+        <div className={s.noteBar} style={{ borderLeftColor: "#ef4444" }}>
+          <strong>Supabase error:</strong> {dbError}
+        </div>
+      )}
+
+      {/* Clickable KPI Cards */}
       <section className={s.statsGrid} aria-label="Inventory summary">
         <button
           type="button"
@@ -486,33 +509,33 @@ export default function InventoryManager() {
         </button>
         <button
           type="button"
+          className={`${s.statBtn} ${filter === "hot" ? s.statBtnActive : ""}`}
+          onClick={() => setFilter("hot")}
+        >
+          <span className={`${s.statVal} ${s.valBlue}`}>{counts.hot}</span>
+          <span className={s.statLbl}>In Hot Today</span>
+        </button>
+        <button
+          type="button"
           className={`${s.statBtn} ${filter === "verify" ? s.statBtnActive : ""}`}
           onClick={() => setFilter("verify")}
         >
           <span className={`${s.statVal} ${counts.verify ? s.valAmber : s.valGreen}`}>
             {counts.verify}
           </span>
-          <span className={s.statLbl}>Needs Verification</span>
-        </button>
-        <button
-          type="button"
-          className={`${s.statBtn} ${filter === "ready" ? s.statBtnActive : ""}`}
-          onClick={() => setFilter("ready")}
-        >
-          <span className={`${s.statVal} ${s.valBlue}`}>{counts.ready}</span>
-          <span className={s.statLbl}>Ready / Published</span>
+          <span className={s.statLbl}>Needs Verify</span>
         </button>
       </section>
 
-      {/* Search & Filters */}
-      <section className={s.toolbar} aria-label="Search and filter products">
+      {/* Search & Filter Toolbar */}
+      <section className={s.toolbar}>
         <div className={s.toolbarTop}>
           <div className={s.searchWrap}>
             <SearchIcon className={s.searchIcon} />
             <input
               type="search"
               className={s.searchInput}
-              placeholder="Search name, brand, SKU, caliber, or category…"
+              placeholder="Search name, brand, SKU, caliber, or section…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -521,7 +544,6 @@ export default function InventoryManager() {
             className={s.select}
             value={family}
             onChange={(e) => setFamily(e.target.value as ProductFamily | "all")}
-            aria-label="Filter by product family"
           >
             <option value="all">All Families</option>
             {STOCKED_FAMILIES.map((f) => (
@@ -530,7 +552,7 @@ export default function InventoryManager() {
               </option>
             ))}
           </select>
-          <div className={s.viewSwitch} role="group" aria-label="View mode">
+          <div className={s.viewSwitch}>
             <button
               type="button"
               className={`${s.viewBtn} ${view === "grid" ? s.viewBtnOn : ""}`}
@@ -555,10 +577,10 @@ export default function InventoryManager() {
               ["verify", "Needs Verify", counts.verify],
               ["missing-studio", "Missing Studio BG", counts.missingStudio],
               ["studio", "Studio Ready", counts.studio],
+              ["hot", "Hot Today", counts.hot],
               ["draft", "Draft", counts.draft],
-              ["ready", "Ready", activeProducts.filter((p) => p.status === "ready").length],
-              ["published", "Published", activeProducts.filter((p) => p.status === "published").length],
-              ...(counts.hidden > 0 ? [["hidden", "Hidden", counts.hidden]] : []),
+              ["ready", "Ready", products.filter((p) => p.status === "ready").length],
+              ["published", "Published", products.filter((p) => p.status === "published").length],
             ] as [FilterMode, string, number][]
           ).map(([key, label, num]) => (
             <button
@@ -571,7 +593,7 @@ export default function InventoryManager() {
             </button>
           ))}
           <span className={s.tally}>
-            Showing {shown.length} item{shown.length === 1 ? "" : "s"}
+            {loadingDb ? "Loading from Supabase…" : `${shown.length} shown`}
           </span>
         </div>
       </section>
@@ -579,30 +601,34 @@ export default function InventoryManager() {
       {/* Product Grid or Table */}
       {shown.length === 0 ? (
         <div className={s.empty}>
-          No products match that filter or search. Try clearing the search box.
+          {loadingDb ? "Loading products…" : "No products match that filter or search."}
         </div>
       ) : view === "grid" ? (
         <section className={s.grid}>
           {shown.map((p) => {
-            const hidden = ready && isHiddenProduct(p.id);
-            const edited = ready && isEditedProduct(p.id);
-            const photoCount = p.gallery?.length || (p.image ? 1 : 0);
             const st = p.status ?? "draft";
+            const photoCount = p.gallery?.length || (p.image ? 1 : 0);
             return (
-              <article key={p.id} className={`${s.card} ${hidden ? s.cardHidden : ""}`}>
+              <article key={p.id} className={s.card}>
                 <div className={s.cardImgBox} onClick={() => openEditor(p)}>
                   <div className={s.cardTopBadges}>
                     <span className={`${s.badge} ${p.studioReady ? s.bStudio : s.bRaw}`}>
-                      {p.studioReady ? "Studio BG" : "Raw Photo"}
+                      {p.studioReady ? "Studio BG" : "Pending"}
                     </span>
                     <div style={{ display: "flex", gap: 4 }}>
-                      {edited && <span className={`${s.badge} ${s.bEdited}`}>Edited</span>}
+                      {p.featuredHot !== false && (
+                        <span className={`${s.badge} ${s.bReady}`}>Hot</span>
+                      )}
                       {p.needsVerification && (
                         <span className={`${s.badge} ${s.bVerify}`}>Verify</span>
                       )}
                     </div>
                   </div>
-                  <img src={p.image} alt={p.name} className={s.cardImg} loading="lazy" />
+                  {p.image ? (
+                    <img src={p.image} alt={p.name} className={s.cardImg} loading="lazy" />
+                  ) : (
+                    <span style={{ color: "#6b7280", fontSize: 12 }}>No image</span>
+                  )}
                   <span className={s.cardPhotoPill}>
                     {photoCount} {photoCount === 1 ? "photo" : "photos"}
                   </span>
@@ -630,26 +656,13 @@ export default function InventoryManager() {
                       >
                         {st}
                       </span>
-                      {hidden ? (
-                        <button
-                          type="button"
-                          className={`${s.btnOutline} ${s.btnSm}`}
-                          onClick={() => {
-                            restoreProduct(p.id);
-                            flash(`Restored "${p.name}"`);
-                          }}
-                        >
-                          Restore
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className={`${s.btnGold} ${s.btnSm}`}
-                          onClick={() => openEditor(p)}
-                        >
-                          Edit
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        className={`${s.btnGold} ${s.btnSm}`}
+                        onClick={() => openEditor(p)}
+                      >
+                        Edit
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -665,7 +678,7 @@ export default function InventoryManager() {
                 <th>Product</th>
                 <th>Brand</th>
                 <th>SKU</th>
-                <th>Photos</th>
+                <th>Sections</th>
                 <th>Status</th>
                 <th>Price</th>
                 <th>Actions</th>
@@ -678,7 +691,7 @@ export default function InventoryManager() {
                   <tr key={p.id}>
                     <td>
                       <div className={s.rowProd}>
-                        <img src={p.image} alt="" className={s.rowThumb} />
+                        {p.image && <img src={p.image} alt="" className={s.rowThumb} />}
                         <div>
                           <div style={{ fontWeight: 600, color: "#fff" }}>{p.name}</div>
                           <div style={{ fontSize: 11.5, color: "#9ca3af" }}>{p.type}</div>
@@ -689,45 +702,30 @@ export default function InventoryManager() {
                     <td>
                       <span className={s.skuCode}>{p.sku || p.id}</span>
                     </td>
-                    <td>
-                      <span className={`${s.badge} ${p.studioReady ? s.bStudio : s.bRaw}`}>
-                        {p.studioReady ? "Studio" : "Raw"} · {p.gallery?.length || 1}
-                      </span>
+                    <td style={{ color: "#9ca3af", fontSize: 12 }}>
+                      {p.cats.slice(0, 3).join(", ")}
+                      {p.cats.length > 3 ? ` +${p.cats.length - 3}` : ""}
                     </td>
                     <td>
-                      <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
-                        <span
-                          className={`${s.badge} ${
-                            st === "published" ? s.bPublished : st === "ready" ? s.bReady : s.bDraft
-                          }`}
-                        >
-                          {st}
-                        </span>
-                        {p.needsVerification && (
-                          <span className={`${s.badge} ${s.bVerify}`}>Verify</span>
-                        )}
-                      </div>
+                      <span
+                        className={`${s.badge} ${
+                          st === "published" ? s.bPublished : st === "ready" ? s.bReady : s.bDraft
+                        }`}
+                      >
+                        {st}
+                      </span>
                     </td>
                     <td style={{ color: p.price ? "#f5c842" : "#6b7280", fontWeight: 600 }}>
                       {p.price || "On enquiry"}
                     </td>
                     <td>
-                      <div style={{ display: "flex", gap: 6 }}>
-                        <button
-                          type="button"
-                          className={`${s.btnGold} ${s.btnSm}`}
-                          onClick={() => openEditor(p)}
-                        >
-                          Edit
-                        </button>
-                        <Link
-                          href={`/store/${p.id}`}
-                          target="_blank"
-                          className={`${s.btnOutline} ${s.btnSm}`}
-                        >
-                          View ↗
-                        </Link>
-                      </div>
+                      <button
+                        type="button"
+                        className={`${s.btnGold} ${s.btnSm}`}
+                        onClick={() => openEditor(p)}
+                      >
+                        Edit
+                      </button>
                     </td>
                   </tr>
                 );
@@ -736,15 +734,6 @@ export default function InventoryManager() {
           </table>
         </div>
       )}
-
-      {/* Honest persistence notice */}
-      <div className={s.noteBar}>
-        <strong>How saving works:</strong> Edits made here apply right away in this browser
-        (same setup as Homepage Sections and Journal while Supabase isn&apos;t connected yet).
-        When you&apos;re happy with your edits, click <strong>Export products.ts</strong> above
-        to drop the updated file into <code>lib/products.ts</code> and publish them permanently
-        for every visitor.
-      </div>
 
       {/* Product Editor Modal */}
       {editing && (
@@ -760,11 +749,10 @@ export default function InventoryManager() {
           <form className={s.modal} onSubmit={handleSave}>
             <div className={s.modalHead}>
               <div className={s.modalHeadLeft}>
-                <h2 className={s.modalTitle}>{isNew ? "Add New Product" : editing.name || "Edit Product"}</h2>
+                <h2 className={s.modalTitle}>
+                  {isNew ? "Add New Product" : editing.name || "Edit Product"}
+                </h2>
                 {!isNew && <span className={s.skuCode}>{editing.sku || editing.id}</span>}
-                {editing.needsVerification && (
-                  <span className={`${s.badge} ${s.bVerify}`}>Needs Verification</span>
-                )}
               </div>
               <div className={s.headActions}>
                 {!isNew && (
@@ -789,7 +777,6 @@ export default function InventoryManager() {
                   type="button"
                   className={`${s.btnSubtle} ${s.btnSm}`}
                   onClick={() => setEditing(null)}
-                  aria-label="Close editor"
                 >
                   ✕
                 </button>
@@ -797,13 +784,13 @@ export default function InventoryManager() {
             </div>
 
             <div className={s.modalBody}>
-              {/* Left Column: Photo Manager */}
+              {/* Left: Supabase Storage Photo Manager */}
               <div className={s.mediaCol}>
                 <div className={s.mainPreview}>
                   <span className={s.previewLabel}>
                     {editing.gallery?.[activePhotoIdx] === editing.image
-                      ? "Cover Photo (shown on store)"
-                      : `Gallery Photo ${activePhotoIdx + 1}`}
+                      ? "Cover Photo"
+                      : `Photo ${activePhotoIdx + 1}`}
                   </span>
                   {editing.gallery?.[activePhotoIdx] || editing.image ? (
                     <img
@@ -817,30 +804,27 @@ export default function InventoryManager() {
 
                 {editing.gallery && editing.gallery.length > 0 && (
                   <div className={s.galleryStrip}>
-                    {editing.gallery.map((url, idx) => {
-                      const isCover = url === editing.image;
-                      return (
-                        <div
-                          key={`${idx}-${url.slice(0, 24)}`}
-                          className={`${s.gItem} ${idx === activePhotoIdx ? s.gItemActive : ""}`}
-                          onClick={() => setActivePhotoIdx(idx)}
+                    {editing.gallery.map((url, idx) => (
+                      <div
+                        key={`${idx}-${url.slice(-18)}`}
+                        className={`${s.gItem} ${idx === activePhotoIdx ? s.gItemActive : ""}`}
+                        onClick={() => setActivePhotoIdx(idx)}
+                      >
+                        <img src={url} alt={`Angle ${idx + 1}`} />
+                        {url === editing.image && <span className={s.gBadge}>Cover</span>}
+                        <button
+                          type="button"
+                          className={s.gDel}
+                          title="Delete photo"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeGalleryItem(idx);
+                          }}
                         >
-                          <img src={url} alt={`Angle ${idx + 1}`} />
-                          {isCover && <span className={s.gBadge}>Cover</span>}
-                          <button
-                            type="button"
-                            className={s.gDel}
-                            title="Remove photo"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              removeGalleryItem(idx);
-                            }}
-                          >
-                            ×
-                          </button>
-                        </div>
-                      );
-                    })}
+                          ×
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 )}
 
@@ -850,11 +834,12 @@ export default function InventoryManager() {
                       <button
                         type="button"
                         className={`${s.btnGold} ${s.btnSm}`}
-                        onClick={() =>
-                          setCoverImage(editing.gallery![activePhotoIdx], activePhotoIdx)
-                        }
+                        onClick={() => {
+                          setEditing({ ...editing, image: editing.gallery![activePhotoIdx] });
+                          flash("Cover updated — click Save");
+                        }}
                       >
-                        ★ Set Selected as Cover Photo
+                        ★ Set as Cover Photo
                       </button>
                     )}
                   <label className={s.checkLabel} style={{ color: "#cbd5e1" }}>
@@ -865,7 +850,7 @@ export default function InventoryManager() {
                         setEditing({ ...editing, studioReady: e.target.checked })
                       }
                     />
-                    Has clean white-BG studio shot
+                    Show on live storefront (has clean studio photo)
                   </label>
                 </div>
 
@@ -878,8 +863,14 @@ export default function InventoryManager() {
                     handleFileUpload(e.dataTransfer.files);
                   }}
                 >
-                  <strong>Upload or drop new studio photo</strong>
-                  <small>JPEG / PNG / WebP — compressed automatically &amp; set as cover</small>
+                  <strong>
+                    {uploading
+                      ? "Compressing & uploading to Supabase…"
+                      : "Upload or drop new studio photo"}
+                  </strong>
+                  <small>
+                    Auto-converts to fast WebP and uploads to Supabase Storage (`product-images`)
+                  </small>
                   <input
                     ref={fileRef}
                     type="file"
@@ -897,17 +888,21 @@ export default function InventoryManager() {
                   <input
                     type="text"
                     className={s.input}
-                    placeholder="Or paste image path (e.g. /products/catalog/…)"
+                    placeholder="Or paste image URL…"
                     value={newImgUrl}
                     onChange={(e) => setNewImgUrl(e.target.value)}
                   />
-                  <button type="button" className={`${s.btnOutline} ${s.btnSm}`} onClick={addImageUrl}>
+                  <button
+                    type="button"
+                    className={`${s.btnOutline} ${s.btnSm}`}
+                    onClick={addImageUrl}
+                  >
                     Add
                   </button>
                 </div>
               </div>
 
-              {/* Right Column: Friendly Product Form */}
+              {/* Right: Details, Section Placement & Variants */}
               <div className={s.formCol}>
                 <section className={s.sectionCard}>
                   <h3 className={s.sectionTitle}>Basic Details</h3>
@@ -947,7 +942,7 @@ export default function InventoryManager() {
                       <input
                         id="prod-price"
                         className={s.input}
-                        placeholder="Blank = Quoted on enquiry"
+                        placeholder="Blank = Quoted"
                         value={editing.price ?? ""}
                         onChange={(e) => setEditing({ ...editing, price: e.target.value })}
                       />
@@ -963,7 +958,7 @@ export default function InventoryManager() {
                         }
                       >
                         <option value="draft">Draft</option>
-                        <option value="ready">Ready to Publish</option>
+                        <option value="ready">Ready</option>
                         <option value="published">Published</option>
                       </select>
                     </div>
@@ -991,11 +986,36 @@ export default function InventoryManager() {
                       <input
                         id="prod-type"
                         className={s.input}
-                        placeholder="e.g. Holsters, Snap Caps"
                         value={editing.type}
                         onChange={(e) => setEditing({ ...editing, type: e.target.value })}
                       />
                     </div>
+                  </div>
+                </section>
+
+                <section className={s.sectionCard}>
+                  <h3 className={s.sectionTitle}>Store Sections &amp; Homepage Placement</h3>
+                  <label className={s.checkLabel} style={{ color: "#f5c842", marginBottom: 4 }}>
+                    <input
+                      type="checkbox"
+                      checked={editing.featuredHot !== false}
+                      onChange={(e) =>
+                        setEditing({ ...editing, featuredHot: e.target.checked })
+                      }
+                    />
+                    <span>Show in &ldquo;Hot Today&rdquo; scrolling section on Homepage</span>
+                  </label>
+                  <div className={s.catGrid}>
+                    {CATEGORY_OPTIONS.map((c) => (
+                      <label key={c.slug} className={s.catCheck}>
+                        <input
+                          type="checkbox"
+                          checked={editing.cats.includes(c.slug)}
+                          onChange={() => toggleCategory(c.slug)}
+                        />
+                        <span>{c.label}</span>
+                      </label>
+                    ))}
                   </div>
                 </section>
 
@@ -1008,11 +1028,11 @@ export default function InventoryManager() {
                         setEditing({ ...editing, needsVerification: e.target.checked })
                       }
                     />
-                    <span>Flag for verification (caliber, fitment, or variant)</span>
+                    <span>Flag for verification (caliber, model, or fitment)</span>
                   </label>
                   <input
                     className={s.input}
-                    placeholder="Verification note (e.g. Check .30-06 vs .308 stamp)"
+                    placeholder="Verification note…"
                     value={editing.verificationNote ?? ""}
                     onChange={(e) =>
                       setEditing({ ...editing, verificationNote: e.target.value })
@@ -1021,7 +1041,7 @@ export default function InventoryManager() {
                 </div>
 
                 <section className={s.sectionCard}>
-                  <h3 className={s.sectionTitle}>Descriptions &amp; Specs</h3>
+                  <h3 className={s.sectionTitle}>Descriptions, Specs &amp; Sub-Options</h3>
                   <div className={s.field}>
                     <label htmlFor="prod-fitment">Fitment / Caliber</label>
                     <input
@@ -1032,7 +1052,7 @@ export default function InventoryManager() {
                     />
                   </div>
                   <div className={s.field}>
-                    <label htmlFor="prod-spec">Short Card Spec Line (shown on grid cards)</label>
+                    <label htmlFor="prod-spec">Short Card Spec Line</label>
                     <input
                       id="prod-spec"
                       className={s.input}
@@ -1060,13 +1080,9 @@ export default function InventoryManager() {
                       onChange={(e) => setBulletsText(e.target.value)}
                     />
                   </div>
-                </section>
-
-                <section className={s.sectionCard}>
-                  <h3 className={s.sectionTitle}>Sub-Options (Caliber / Color)</h3>
                   <div className={s.row2}>
                     <div className={s.field}>
-                      <label htmlFor="prod-var-name">Option Name</label>
+                      <label htmlFor="prod-var-name">Sub-Option Name</label>
                       <input
                         id="prod-var-name"
                         className={s.input}
@@ -1087,22 +1103,6 @@ export default function InventoryManager() {
                     </div>
                   </div>
                 </section>
-
-                <section className={s.sectionCard}>
-                  <h3 className={s.sectionTitle}>Storefront Categories</h3>
-                  <div className={s.catGrid}>
-                    {CATEGORY_OPTIONS.map((c) => (
-                      <label key={c.slug} className={s.catCheck}>
-                        <input
-                          type="checkbox"
-                          checked={editing.cats.includes(c.slug)}
-                          onChange={() => toggleCategory(c.slug)}
-                        />
-                        <span>{c.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </section>
               </div>
             </div>
 
@@ -1112,22 +1112,9 @@ export default function InventoryManager() {
                   <button
                     type="button"
                     className={`${s.btnRed} ${s.btnSm}`}
-                    onClick={() => handleHideOrDelete(editing)}
+                    onClick={() => handleDelete(editing)}
                   >
-                    Hide / Delete
-                  </button>
-                )}
-                {!isNew && isEditedProduct(editing.id) && (
-                  <button
-                    type="button"
-                    className={`${s.btnSubtle} ${s.btnSm}`}
-                    onClick={() => {
-                      revertProductEdit(editing.id);
-                      setEditing(null);
-                      flash("Reverted to shipped version");
-                    }}
-                  >
-                    Revert Edit
+                    Delete
                   </button>
                 )}
                 {!isNew && (
@@ -1144,8 +1131,8 @@ export default function InventoryManager() {
                 <button type="button" className={s.btnOutline} onClick={() => setEditing(null)}>
                   Cancel
                 </button>
-                <button type="submit" className={s.btnGold}>
-                  Save Product
+                <button type="submit" className={s.btnGold} disabled={saving || uploading}>
+                  {saving ? "Saving…" : "Save to Supabase"}
                 </button>
               </div>
             </div>
