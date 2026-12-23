@@ -85,11 +85,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f3f1ec",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#101010",
   colorScheme: "light",
 };
 
 import AgeDisclaimer from "@/components/AgeDisclaimer";
+import MobileBottomNav from "@/components/MobileBottomNav";
 import ScrollReset from "@/components/ScrollReset";
 import StoreShortcut from "@/components/StoreShortcut";
 
@@ -139,6 +143,7 @@ export default function RootLayout({
         <StoreShortcut />
         <AgeDisclaimer />
         {children}
+        <MobileBottomNav />
       </body>
     </html>
   );

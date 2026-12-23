@@ -2151,8 +2151,37 @@
 .pdpShot {
   position: relative;
   aspect-ratio: 1 / 1;
-  background: #efece6;
-  padding: clamp(18px, 2.6vw, 44px);
+  background: #ffffff;
+  border: 1px solid rgba(16, 16, 16, 0.08);
+  border-radius: 8px;
+  padding: clamp(14px, 2.4vw, 38px);
+}
+
+@media (max-width: 899px) {
+  .pdp {
+    padding: 14px 16px calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pdpShot {
+    margin-bottom: 16px;
+  }
+
+  .pdpName {
+    font-size: clamp(26px, 7.5vw, 36px);
+    line-height: 1.06;
+  }
+
+  .pdpActions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pdpActions > *,
+  .pdpCall {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+  }
 }
 
 .pdpShot .pdpImg {

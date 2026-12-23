@@ -90,6 +90,31 @@ export default function ProductActionsWithVariants({
         </strong>{" "}
         already written into the message, so we know exactly which piece you mean.
       </p>
+
+      {/* Sticky mobile bottom Buy / Enquire bar */}
+      <div className={v.stickyBar} role="region" aria-label="Quick enquire bar">
+        <div className={v.stickyMeta}>
+          <span className={v.stickyLabel}>
+            {optionsSummary ? "Selected" : "Pricing"}
+          </span>
+          <span className={v.stickyValue}>
+            {optionsSummary || "On Enquiry"}
+          </span>
+        </div>
+        <a
+          className={v.stickyCall}
+          href={BRAND.phoneHref}
+          aria-label={`Call ${BRAND.phone}`}
+        >
+          <CallIcon />
+        </a>
+        <EnquireButton
+          id={refCode}
+          name={name}
+          optionsSummary={optionsSummary || undefined}
+          className={v.stickyEnquire}
+        />
+      </div>
     </>
   );
 }

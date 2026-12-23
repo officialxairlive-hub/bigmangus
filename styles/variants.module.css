@@ -71,3 +71,80 @@
 .optionActive .swatch {
   border-color: rgba(255, 255, 255, 0.65);
 }
+
+/* Sticky thumb-zone mobile Buy / Enquire Bar (< 900px) */
+.stickyBar {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .stickyBar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 46;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(16, 16, 18, 0.96);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.32);
+  }
+
+  .stickyMeta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 0 1 auto;
+    max-width: 36%;
+  }
+
+  .stickyLabel {
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(244, 242, 238, 0.62);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stickyValue {
+    font-family: var(--font-display, sans-serif);
+    font-size: 13px;
+    font-weight: 700;
+    color: #f5c842;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stickyCall {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .stickyCall svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .stickyEnquire {
+    flex: 1 1 auto;
+    min-height: 46px;
+  }
+}

@@ -427,5 +427,29 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Native-app touch feel: remove grey tap flash & 300ms double-tap delay. */
+a,
+button,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Give mobile pages safe breathing room above the bottom app navigation dock
+   (or sticky PDP buy bar) + iPhone home indicator. */
+@media (max-width: 899px) {
+  body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
 
 
