@@ -123,9 +123,9 @@
   }
 
   .stickyCall {
-    flex: 0 0 48px;
-    width: 48px;
-    height: 48px;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -137,15 +137,17 @@
   }
 
   .stickyCall svg {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     flex-shrink: 0;
     color: #ffffff;
   }
 
   .stickyEnquire {
     flex: 1 1 auto;
-    min-height: 48px;
+    min-height: 42px;
+    font-size: 12.5px !important;
+    padding: 0 14px !important;
     background: #f5c842 !important;
     color: #000000 !important;
     border: 1.5px solid #f5c842 !important;

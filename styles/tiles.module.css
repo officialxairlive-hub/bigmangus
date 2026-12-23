@@ -153,6 +153,20 @@
 }
 
 @media (max-width: 820px) {
+  .tileTitle {
+    font-size: 22px;
+  }
+
+  .tileSub {
+    font-size: 12.5px;
+  }
+
+  .tileBtn {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 11px;
+  }
+
   .band {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;

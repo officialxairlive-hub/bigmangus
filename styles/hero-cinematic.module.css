@@ -184,17 +184,21 @@
 
 @media (max-width: 640px) {
   .btns {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    max-width: 340px;
-    margin: 18px auto 0;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    max-width: 100%;
+    margin: 6px auto 0;
   }
 
   .btn,
   .btnGhost {
-    width: 100%;
-    min-height: 50px;
+    width: auto;
+    min-height: 38px;
+    padding: 0 13px;
+    font-size: 11px;
     border-radius: 0;
   }
 }
@@ -573,33 +577,77 @@
 
 @media (max-width: 860px) {
   .hero {
-    min-height: calc(var(--fold-h, 100svh) - var(--header-h, 76px));
+    min-height: calc(var(--fold-h, 100svh) - var(--header-h, 48px) - 56px);
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
   .emblem {
-    width: min(84vw, 360px);
-    max-height: 210px;
+    width: min(56vw, 230px);
+    max-height: 132px;
+  }
+
+  .slogan {
+    font-size: 13px;
+    line-height: 1.4;
   }
 
   .inner {
-    padding: clamp(20px, 3vh, 36px) var(--bmg-edge);
-    gap: 14px;
+    padding: 20px 16px;
+    gap: 12px;
   }
 
   .btns {
-    flex-direction: column;
-    align-items: stretch;
-    max-width: 320px;
-    gap: 10px;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    max-width: 100%;
+    gap: 8px;
+    margin: 6px auto 0;
   }
 
   .btn,
   .btnGhost {
-    min-height: 48px;
-    padding: 0 18px;
-    font-size: 13.5px;
+    width: auto;
+    flex: 0 1 auto;
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    border-radius: 0;
+    border-width: 1.5px;
+    gap: 6px;
+  }
+
+  .btnArrow,
+  .btn .btnArrow {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .btn,
+  .btnGhost {
+    padding: 0 10px;
+    font-size: 10.5px;
+    min-height: 36px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .emblem {
+    width: clamp(240px, 34vw, 340px);
+    max-height: 185px;
+  }
+
+  .btn,
+  .btnGhost {
+    min-height: 42px;
+    padding: 0 20px;
+    font-size: 12px;
   }
 }

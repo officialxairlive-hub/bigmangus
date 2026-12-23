@@ -627,14 +627,32 @@
     justify-content: space-between;
   }
 
+  .rowTitle {
+    font-size: 26px;
+  }
+
+  .rowSub {
+    font-size: 13.5px;
+  }
+
+  .rowHint {
+    font-size: 10.5px;
+  }
+
+  .rowCta,
+  .marqueeToggle {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+
   .marqueeTrack {
-    /* Slightly brisker step on smaller screens so motion is unmistakable */
     -webkit-animation-duration: 34s;
     animation-duration: 34s;
   }
 
   .marquee .card {
-    width: 210px;
+    width: 184px;
   }
 }
 
