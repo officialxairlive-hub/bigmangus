@@ -8,37 +8,65 @@ import PostBody from "@/components/PostBody";
 import { ArrowIcon } from "@/components/icons";
 import { DEFAULT_POSTS, type Post } from "@/lib/blog";
 import { readPosts } from "@/lib/blog-store";
+import { supabaseConfigured } from "@/lib/supabase";
+import { fetchPublicPostBySlug, fetchPublicPosts } from "@/lib/supabase-data";
 import s from "@/styles/blog.module.css";
 import { formatDayLong } from "@/lib/dates";
 
-/**
- * One post.
- *
- * A client component because a post written in the admin lives in browser
- * storage and cannot be known at build time. The server-rendered pass covers
- * the shipped articles (DEFAULT_POSTS), so those are in the HTML; the effect
- * then picks up anything written locally, which is why the first paint of a
- * local post is a moment late rather than absent.
- */
-export default function PostView({ slug }: { slug: string }) {
-  const builtIn = DEFAULT_POSTS.find((p) => p.slug === slug);
-  const [post, setPost] = useState<Post | null>(builtIn ?? null);
-  const [checked, setChecked] = useState(Boolean(builtIn));
+export default function PostView({
+  slug,
+  initialPost = null,
+  initialRelated = [],
+}: {
+  slug: string;
+  initialPost?: Post | null;
+  initialRelated?: Post[];
+}) {
+  const fallback = initialPost ?? DEFAULT_POSTS.find((p) => p.slug === slug) ?? null;
+  const [post, setPost] = useState<Post | null>(fallback);
+  const [related, setRelated] = useState<Post[]>(
+    initialRelated.length > 0
+      ? initialRelated
+      : DEFAULT_POSTS.filter((p) => p.slug !== slug && p.published).slice(0, 3)
+  );
+  const [checked, setChecked] = useState(Boolean(fallback));
 
   useEffect(() => {
-    const found = readPosts(true).find((p) => p.slug === slug);
-    setPost(found ?? null);
-    setChecked(true);
-  }, [slug]);
+    let active = true;
+    const load = async () => {
+      if (supabaseConfigured) {
+        const [livePost, liveAll] = await Promise.all([
+          fetchPublicPostBySlug(slug),
+          fetchPublicPosts(),
+        ]);
+        if (!active) return;
+        if (livePost) {
+          setPost(livePost);
+        } else if (!fallback) {
+          setPost(readPosts(true).find((p) => p.slug === slug) ?? null);
+        }
+        if (liveAll) {
+          setRelated(liveAll.filter((p) => p.slug !== slug).slice(0, 3));
+        }
+        setChecked(true);
+        return;
+      }
+      const found = readPosts(true).find((p) => p.slug === slug);
+      if (active) {
+        setPost(found ?? null);
+        setRelated(readPosts().filter((p) => p.slug !== slug).slice(0, 3));
+        setChecked(true);
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [slug, fallback]);
 
-  /* 404 rather than a spinner that never resolves: a slug that is in neither
-     the shipped set nor local storage does not exist. */
+  /* 404 rather than a spinner that never resolves: a slug that does not exist. */
   if (checked && !post) notFound();
   if (!post) return null;
-
-  const related = readPosts()
-    .filter((p) => p.slug !== post.slug)
-    .slice(0, 3);
 
   return (
     <article className={s.post}>

@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { DEFAULT_POSTS, type Post } from "./blog";
+import { supabaseConfigured } from "./supabase";
+import { fetchAllPostsAdmin, fetchPublicPosts } from "./supabase-data";
 
 /**
  * Where the admin's journal posts live.
@@ -169,12 +171,45 @@ function serverSnapshot(includeUnpublished: boolean): string {
  *     client produces first matches what the server sent.
  */
 export function usePosts(includeUnpublished = false): Post[] {
-  const snapshot = useSyncExternalStore(
+  const localSnapshot = useSyncExternalStore(
     subscribe,
     () => JSON.stringify(readPosts(includeUnpublished)),
     () => serverSnapshot(includeUnpublished),
   );
-  return useMemo(() => JSON.parse(snapshot) as Post[], [snapshot]);
+  const localPosts = useMemo(() => JSON.parse(localSnapshot) as Post[], [localSnapshot]);
+  const [livePosts, setLivePosts] = useState<Post[] | null>(null);
+
+  useEffect(() => {
+    if (!supabaseConfigured) return;
+    let active = true;
+
+    const load = async () => {
+      try {
+        const rows = includeUnpublished
+          ? await fetchAllPostsAdmin()
+          : await fetchPublicPosts();
+        if (active && rows) {
+          setLivePosts(rows);
+        }
+      } catch {
+        // Keep static/local fallback silently if offline or unauthorized
+      }
+    };
+
+    void load();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [includeUnpublished]);
+
+  return supabaseConfigured && livePosts !== null ? livePosts : localPosts;
 }
 
 export function usePostsReady(): boolean {

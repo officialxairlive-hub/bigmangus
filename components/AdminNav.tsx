@@ -9,9 +9,7 @@ import s from "@/styles/admin/admin.module.css";
 const NAV_ITEMS = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/inventory", label: "Products & Photos", badge: true },
-  { href: "/admin/homepage", label: "Homepage Sections" },
   { href: "/admin/blog", label: "Journal & Articles" },
-  { href: "/admin/enquiries", label: "Customer Enquiries" },
 ];
 
 export default function AdminNav() {

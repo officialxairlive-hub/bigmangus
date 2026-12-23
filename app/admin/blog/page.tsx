@@ -20,6 +20,13 @@ import {
   slugify,
   usePosts,
 } from "@/lib/blog-store";
+import { supabaseConfigured } from "@/lib/supabase";
+import {
+  deletePostDb,
+  fetchAllPostsAdmin,
+  savePostDb,
+  uploadBlogImage,
+} from "@/lib/supabase-data";
 import s from "@/styles/admin/admin.module.css";
 
 /**
@@ -97,17 +104,42 @@ function fileToDataUrl(file: File): Promise<string> {
 }
 
 export default function BlogAdmin() {
-  const posts = usePosts(true);
+  const localPosts = usePosts(true);
+  const [dbPosts, setDbPosts] = useState<Post[] | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const posts = supabaseConfigured && dbPosts !== null ? dbPosts : localPosts;
+
   const [draft, setDraft] = useState<Post>(blank);
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "bad"; text: string } | null>(null);
   const [preview, setPreview] = useState(false);
   const coverInput = useRef<HTMLInputElement>(null);
 
-  /* Hidden built-ins are not in the list at all, so they need their own read
-     to offer a way back. */
+  const loadPostsFromDb = async () => {
+    if (!supabaseConfigured) return;
+    try {
+      const rows = await fetchAllPostsAdmin();
+      setDbPosts(rows);
+    } catch (err) {
+      setMessage({
+        kind: "bad",
+        text: err instanceof Error ? err.message : "Could not load articles from Supabase.",
+      });
+    }
+  };
+
+  useEffect(() => {
+    void loadPostsFromDb();
+  }, []);
+
+  /* Hidden built-ins only apply in local-storage mode. */
   const [hidden, setHidden] = useState<string[]>([]);
   useEffect(() => {
+    if (supabaseConfigured) {
+      setHidden([]);
+      return;
+    }
     setHidden(DEFAULT_POSTS.map((p) => p.slug).filter(isHiddenBuiltIn));
   }, [posts]);
 
@@ -127,7 +159,7 @@ export default function BlogAdmin() {
     setMessage(null);
   };
 
-  const onSave = () => {
+  const onSave = async () => {
     const slug = draft.slug || slugify(draft.title);
     if (!draft.title.trim()) {
       setMessage({ kind: "bad", text: "A post needs a title." });
@@ -137,25 +169,49 @@ export default function BlogAdmin() {
       setMessage({ kind: "bad", text: "A post needs a title to build a URL from." });
       return;
     }
+    setSaving(true);
     try {
-      savePost({ ...draft, slug });
-      setMessage({ kind: "ok", text: `Saved “${draft.title}”.` });
+      if (supabaseConfigured) {
+        const saved = await savePostDb({ ...draft, slug });
+        setDbPosts((prev) => {
+          const list = prev ?? [];
+          const idx = list.findIndex((p) => p.slug === saved.slug);
+          const next = idx === -1 ? [saved, ...list] : list.map((p) => (p.slug === saved.slug ? saved : p));
+          return next.sort((a, b) => (a.date < b.date ? 1 : -1));
+        });
+        setMessage({ kind: "ok", text: `Saved “${saved.title}” live to Supabase.` });
+      } else {
+        savePost({ ...draft, slug });
+        setMessage({ kind: "ok", text: `Saved “${draft.title}”.` });
+      }
       setEditing(false);
     } catch (err) {
       setMessage({
         kind: "bad",
         text: err instanceof Error ? err.message : "Could not save.",
       });
+    } finally {
+      setSaving(false);
     }
   };
 
   const onCover = async (file: File | undefined) => {
     if (!file) return;
+    setUploadingCover(true);
     try {
-      patch({ cover: await imageToDataUrl(file) });
-      setMessage({ kind: "ok", text: "Cover image attached." });
+      if (supabaseConfigured) {
+        const slug = draft.slug || slugify(draft.title) || "article";
+        const publicUrl = await uploadBlogImage(slug, file);
+        patch({ cover: publicUrl });
+        setMessage({ kind: "ok", text: "Cover uploaded to Supabase Storage (WebP)." });
+      } else {
+        patch({ cover: await imageToDataUrl(file) });
+        setMessage({ kind: "ok", text: "Cover image attached." });
+      }
     } catch (err) {
       setMessage({ kind: "bad", text: err instanceof Error ? err.message : "Upload failed." });
+    } finally {
+      setUploadingCover(false);
     }
   };
 
@@ -250,7 +306,21 @@ export default function BlogAdmin() {
                 type="button"
                 className={s.rowDelete}
                 aria-label={`Remove ${p.title}`}
-                onClick={() => {
+                onClick={async () => {
+                  if (supabaseConfigured) {
+                    if (!window.confirm(`Delete “${p.title}” from Supabase?`)) return;
+                    try {
+                      await deletePostDb(p.slug);
+                      setDbPosts((prev) => (prev ?? []).filter((x) => x.slug !== p.slug));
+                      setMessage({ kind: "ok", text: `Deleted “${p.title}”.` });
+                    } catch (err) {
+                      setMessage({
+                        kind: "bad",
+                        text: err instanceof Error ? err.message : "Could not delete article.",
+                      });
+                    }
+                    return;
+                  }
                   deletePost(p.slug);
                   setHidden((h) => [...new Set([...h, p.slug])]);
                 }}
@@ -359,8 +429,8 @@ export default function BlogAdmin() {
               >
                 Cancel
               </button>
-              <button type="button" className={s.btnPrimary} onClick={onSave}>
-                Save
+              <button type="button" className={s.btnPrimary} onClick={() => void onSave()} disabled={saving}>
+                {saving ? "Saving…" : "Save"}
               </button>
             </div>
           </div>
@@ -543,8 +613,9 @@ export default function BlogAdmin() {
                       type="button"
                       className={s.btnGhost}
                       onClick={() => coverInput.current?.click()}
+                      disabled={uploadingCover}
                     >
-                      Upload from this Mac
+                      {uploadingCover ? "Uploading WebP…" : "Upload from this Mac"}
                     </button>
                     <input
                       className={s.input}
@@ -666,16 +737,20 @@ export default function BlogAdmin() {
       )}
 
       <div className={s.notice}>
-        <p className={s.noticeTitle}>Where these are actually stored.</p>
+        <p className={s.noticeTitle}>
+          {supabaseConfigured ? "Connected live to Supabase" : "Where these are actually stored."}
+        </p>
         <p className={s.noticeBody}>
-          In this browser, not on a server — there is no database wired yet.
-          Uploaded images and PDFs are held as data URLs beside the post, which
-          is why there are size caps on them. Posts written here are visible on
-          this machine and to nobody else; the three articles that ship with the
-          site are in the code and are visible everywhere.{" "}
-          <button type="button" className={s.rowBtn} onClick={restoreBuiltIns}>
-            Restore the shipped articles
-          </button>
+          {supabaseConfigured ? (
+            "Articles and uploaded WebP cover images are saved directly to Supabase (public.blog_posts & product-images/blog). Changes appear live on Training & Education and the homepage Journal section immediately."
+          ) : (
+            <>
+              In this browser, not on a server — there is no database wired yet.{" "}
+              <button type="button" className={s.rowBtn} onClick={restoreBuiltIns}>
+                Restore the shipped articles
+              </button>
+            </>
+          )}
         </p>
       </div>
     </div>

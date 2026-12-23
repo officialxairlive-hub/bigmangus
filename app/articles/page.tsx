@@ -4,7 +4,10 @@ import PostList from "@/components/PostList";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { DEFAULT_POSTS } from "@/lib/blog";
+import { fetchPublicPosts } from "@/lib/supabase-data";
 import p from "@/styles/page.module.css";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Articles — Big Man Guns",
@@ -13,19 +16,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/articles" },
 };
 
-/**
- * The Articles index — the destination the navigation's "Articles" item and the
- * homepage journal block both point at.
- *
- * Set as the same masthead as /training so the two read as one publication: a
- * 2px bar, a mono folio line, a condensed headline and a standfirst with a drop
- * cap, then the ruled contents list.
- *
- * The posts themselves stay at /training/<slug>. Moving them would break every
- * existing article URL for no gain.
- */
-export default function ArticlesPage() {
-  const count = DEFAULT_POSTS.filter((post) => post.published).length;
+export default async function ArticlesPage() {
+  const livePosts = await fetchPublicPosts();
+  const count = (livePosts ?? DEFAULT_POSTS.filter((post) => post.published)).length;
 
   return (
     <>

@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import type { Post, PostAttachment } from "./blog";
 import type { Product, ProductFamily, ProductStatus, ProductVariantGroup } from "./products";
 
 export type DbProductRow = {
@@ -217,4 +218,150 @@ export async function deleteProductImage(publicUrl: string): Promise<void> {
   if (idx === -1) return;
   const storagePath = decodeURIComponent(publicUrl.slice(idx + marker.length));
   await supabase.storage.from("product-images").remove([storagePath]);
+}
+
+// ---------------------------------------------------------------------------
+// Blog / Journal posts
+// ---------------------------------------------------------------------------
+
+export type DbPostRow = {
+  slug: string;
+  title: string;
+  excerpt: string;
+  body: string;
+  cover: string;
+  tag: string;
+  author: string;
+  tags: string[];
+  attachments: PostAttachment[];
+  built_in: boolean;
+  published: boolean;
+  published_at: string;
+  updated_at?: string;
+};
+
+export function rowToPost(r: DbPostRow): Post {
+  const tags = Array.isArray(r.tags) && r.tags.length > 0
+    ? r.tags
+    : r.tag
+      ? [r.tag]
+      : [];
+  const dateStr = r.published_at ? r.published_at.slice(0, 10) : new Date().toISOString().slice(0, 10);
+  return {
+    slug: r.slug,
+    title: r.title,
+    excerpt: r.excerpt || "",
+    body: r.body || "",
+    cover: r.cover || undefined,
+    author: r.author || "Big Man Guns",
+    date: dateStr,
+    tags,
+    attachments: Array.isArray(r.attachments) ? r.attachments : [],
+    published: Boolean(r.published),
+    builtIn: Boolean(r.built_in),
+  };
+}
+
+export function postToRow(p: Post): Omit<DbPostRow, "updated_at"> {
+  const dateIso = /^\d{4}-\d{2}-\d{2}$/.test(p.date)
+    ? `${p.date}T00:00:00.000Z`
+    : p.date || new Date().toISOString();
+  return {
+    slug: p.slug.trim(),
+    title: p.title.trim(),
+    excerpt: (p.excerpt ?? "").trim(),
+    body: p.body ?? "",
+    cover: (p.cover ?? "").trim(),
+    tag: p.tags[0] ?? "",
+    author: (p.author ?? "").trim() || "Big Man Guns",
+    tags: Array.isArray(p.tags) ? p.tags : [],
+    attachments: Array.isArray(p.attachments) ? p.attachments : [],
+    built_in: Boolean(p.builtIn),
+    published: Boolean(p.published),
+    published_at: dateIso,
+  };
+}
+
+export async function fetchAllPostsAdmin(): Promise<Post[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("blog_posts")
+    .select("*")
+    .order("published_at", { ascending: false });
+  if (error) throw error;
+  return (data as DbPostRow[]).map(rowToPost);
+}
+
+export async function fetchPublicPosts(): Promise<Post[] | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from("blog_posts")
+      .select("*")
+      .eq("published", true)
+      .order("published_at", { ascending: false });
+    if (error || !data) return null;
+    return (data as DbPostRow[]).map(rowToPost);
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPublicPostBySlug(slug: string): Promise<Post | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from("blog_posts")
+      .select("*")
+      .eq("slug", slug)
+      .eq("published", true)
+      .maybeSingle();
+    if (error || !data) return null;
+    return rowToPost(data as DbPostRow);
+  } catch {
+    return null;
+  }
+}
+
+export async function savePostDb(post: Post): Promise<Post> {
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const { data, error } = await supabase
+    .from("blog_posts")
+    .upsert(postToRow(post), { onConflict: "slug" })
+    .select("*")
+    .single();
+  if (error) throw error;
+  return rowToPost(data as DbPostRow);
+}
+
+export async function deletePostDb(slug: string): Promise<void> {
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const { error } = await supabase.from("blog_posts").delete().eq("slug", slug);
+  if (error) throw error;
+}
+
+export async function uploadBlogImage(slug: string, file: File): Promise<string> {
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const blob = await compressToWebpBlob(file, 1400);
+  const safeBase =
+    file.name
+      .replace(/\.[^.]+$/, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40) || "cover";
+  const safeSlug = slug.trim() || "article";
+  const path = `blog/${safeSlug}/${safeBase}-${Date.now()}.webp`;
+
+  const { error } = await supabase.storage
+    .from("product-images")
+    .upload(path, blob, {
+      contentType: "image/webp",
+      upsert: true,
+      cacheControl: "31536000",
+    });
+  if (error) throw error;
+
+  const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+  return data.publicUrl;
 }
