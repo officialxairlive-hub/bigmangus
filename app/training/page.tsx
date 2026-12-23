@@ -179,10 +179,13 @@ export default function TrainingPage() {
             style={{
               background: "#ffffff",
               color: "#0a0a0a",
-              padding: "clamp(36px, 5vw, 64px) clamp(24px, 4vw, 56px)",
+              padding: "clamp(20px, 4.5vw, 60px) clamp(14px, 3.8vw, 52px)",
               borderRadius: "0",
               border: "2px solid #1a1a1a",
               boxShadow: "6px 6px 0px rgba(0, 0, 0, 0.08)",
+              boxSizing: "border-box",
+              maxWidth: "100%",
+              overflow: "hidden",
             }}
           >
             <div style={{ maxWidth: "780px", marginBottom: "32px" }}>

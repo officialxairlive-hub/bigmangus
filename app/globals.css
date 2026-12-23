@@ -438,10 +438,17 @@ textarea {
 }
 
 /* Give mobile pages safe breathing room above the bottom app navigation dock
-   (or sticky PDP buy bar) + iPhone home indicator. */
+   (or sticky PDP buy bar) + iPhone home indicator, and prevent accidental horizontal drift. */
+main {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 @media (max-width: 899px) {
   body {
-    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    font-size: 15.5px;
+    line-height: 1.55;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   }
 
   input,
