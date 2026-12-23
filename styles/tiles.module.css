@@ -1,0 +1,191 @@
+/* ==================================================================
+   Photographic tile band — the four ways into the shop.
+
+   Modelled on the way SIG Sauer lays out its landing page: a 2x2 grid of
+   full-bleed photographs, each carrying a large white sans display
+   headline, a single supporting line, and one flat yellow rectangle. No
+   rounded corners, no cards, no shadows — the photograph is the card.
+
+   The scrim is what makes the type survive. It is a vertical ramp (dark
+   at the base, where the copy sits) plus a flat wash, so a bright
+   photograph never turns the headline into a muddy grey.
+   ================================================================== */
+
+.band {
+  --tile-gap: clamp(3px, 0.34vw, 6px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  min-height: calc(var(--fold-h, 100svh) - var(--header-h, 76px));
+  box-sizing: border-box;
+  scroll-margin-top: var(--header-h, 76px);
+  gap: var(--tile-gap);
+  background: var(--bmg-carbon);
+  padding: var(--tile-gap);
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  text-decoration: none;
+  background: var(--bmg-carbon-2);
+}
+
+.tileImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  z-index: 0;
+  /* Desaturated, not monochrome: SIG keeps colour but pulls it back so the
+     yellow button is the only saturated thing in the frame. */
+  filter: saturate(0.62) contrast(1.06) brightness(0.92);
+  transition: transform 900ms var(--bmg-ease), filter 900ms var(--bmg-ease);
+}
+
+.tileScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+      180deg,
+      rgba(8, 9, 11, 0.12) 0%,
+      rgba(8, 9, 11, 0.34) 46%,
+      rgba(8, 9, 11, 0.82) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 9, 11, 0) 40%,
+      rgba(8, 9, 11, 0.55) 100%
+    );
+  transition: opacity 500ms var(--bmg-ease);
+}
+
+.tileBody {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding-block: clamp(16px, 2.5vh, 36px);
+  padding-inline: calc(
+    max(calc((100vw - var(--bmg-maxw)) / 2), 0px) + var(--bmg-edge) -
+      var(--tile-gap)
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* SIG sets its tile headlines in a wide condensed all-caps cut, tight to
+   the line. Big Shoulders is already condensed, so no extra tracking. */
+.tileTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(26px, 3.2vw, 48px);
+  line-height: 0.95;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+}
+
+.tileSub {
+  margin: 0 0 clamp(4px, 0.6vw, 10px);
+  max-width: 34ch;
+  font-family: var(--font-body, var(--font-display));
+  font-size: clamp(13px, 0.95vw, 15.5px);
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
+}
+
+/* The flat rectangle. SIG's buttons are square-cornered blocks of yellow
+   with black all-caps lettering — deliberately not a pill, because a pill
+   reads as a website while this reads as a product page. */
+.tileBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 clamp(18px, 1.8vw, 26px);
+  background: var(--bmg-signal-vivid, var(--bmg-signal));
+  color: #0d0d0c;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background 200ms var(--bmg-ease), transform 200ms var(--bmg-ease);
+}
+
+.tileBtn svg {
+  flex: none;
+  transition: transform 220ms var(--bmg-ease);
+}
+
+.tile:hover .tileImg,
+.tile:focus-visible .tileImg {
+  transform: scale(1.045);
+  filter: saturate(0.78) contrast(1.06) brightness(0.98);
+}
+
+.tile:hover .tileBtn,
+.tile:focus-visible .tileBtn {
+  background: #ffd21f;
+}
+
+.tile:hover .tileBtn svg,
+.tile:focus-visible .tileBtn svg {
+  transform: translateX(3px);
+}
+
+.tile:focus-visible {
+  outline: 3px solid var(--bmg-signal-vivid, var(--bmg-signal));
+  outline-offset: -3px;
+}
+
+@media (max-width: 820px) {
+  .band {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    min-height: auto;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .tile {
+    height: auto;
+    min-height: clamp(240px, 55vw, 320px);
+  }
+
+  .tileTitle {
+    font-size: clamp(28px, 7vw, 42px);
+  }
+
+  .tileSub {
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .tileBtn {
+    min-height: 44px;
+    font-size: 12px;
+    padding: 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tileImg,
+  .tileBtn,
+  .tileBtn svg {
+    transition: none;
+  }
+}

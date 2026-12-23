@@ -1,0 +1,345 @@
+/* ============================================================
+   training-form.module.css
+   Authoritative light-theme institutional form for TrainingInquiryForm.
+   Government-style application dossier:
+   clean white dossier background, sharp 2px solid #1a1a1a grid,
+   monospace label strips, high-contrast inputs, vibrant safety-yellow CTA.
+   ============================================================ */
+
+/* ── Form shell ── */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: #ffffff;
+  border: 2px solid #1a1a1a;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.08);
+}
+
+/* ── Two-column row ── */
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-bottom: 2px solid #1a1a1a;
+}
+
+/* ── Field (label + control) ── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  border-right: 2px solid #1a1a1a;
+}
+
+.field:last-child {
+  border-right: none;
+}
+
+/* Full-width field (textarea row) */
+.fieldFull {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-bottom: 2px solid #1a1a1a;
+}
+
+/* ── Labels ── */
+.label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #1a1a1a;
+  font-weight: 700;
+  background: #f1f0ea;
+  padding: 8px 14px 7px;
+  border-bottom: 1.5px solid #1a1a1a;
+  line-height: 1.1;
+}
+
+/* ── Input ── */
+.input {
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 14px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: #111111;
+  background: #ffffff;
+  border: none;
+  border-radius: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background 120ms ease;
+  box-sizing: border-box;
+}
+
+.input::placeholder {
+  color: #888888;
+  font-style: normal;
+  font-size: 14px;
+}
+
+.input:focus {
+  outline: none;
+  background: #fffdf0;
+  box-shadow: inset 4px 0 0 #FFE500;
+}
+
+/* ── Textarea ── */
+.textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 14px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  color: #111111;
+  background: #ffffff;
+  border: none;
+  border-radius: 0;
+  resize: vertical;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background 120ms ease;
+  box-sizing: border-box;
+}
+
+.textarea::placeholder {
+  color: #888888;
+  font-style: normal;
+  font-size: 14px;
+}
+
+.textarea:focus {
+  outline: none;
+  background: #fffdf0;
+  box-shadow: inset 4px 0 0 #FFE500;
+}
+
+/* ── Select ── */
+.select {
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 40px 13px 14px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: #111111;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 15px 15px;
+  border: none;
+  border-radius: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+  box-sizing: border-box;
+}
+
+.select:focus {
+  outline: none;
+  background-color: #fffdf0;
+  box-shadow: inset 4px 0 0 #FFE500;
+}
+
+.select option {
+  background-color: #ffffff;
+  color: #111111;
+}
+
+/* ── Section divider ── */
+.divider {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 2px solid #1a1a1a;
+}
+
+.divider::before,
+.divider::after {
+  content: none;
+}
+
+.dividerLabel {
+  display: block;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #1a1a1a;
+  font-weight: 800;
+  background: #e5e4dc;
+  padding: 8px 14px 7px;
+  border-left: 6px solid #FFE500;
+  line-height: 1.1;
+}
+
+/* ── Inline validation error ── */
+.error {
+  color: #c0392b;
+  font-size: 13.5px;
+  font-weight: 700;
+  margin: 0;
+  padding: 12px 16px;
+  background: #fff0ee;
+  border-bottom: 2px solid #1a1a1a;
+  border-left: 6px solid #c0392b;
+}
+
+/* ── Footer row ── */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  background: #f6f5ef;
+}
+
+/* ── Submit CTA ── */
+.submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000000;
+  background: #FFE500;
+  border: 2px solid #000000;
+  border-radius: 0;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+  white-space: nowrap;
+  box-shadow: 4px 4px 0 #000000;
+}
+
+.submit:hover {
+  background: #FFF020;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #000000;
+}
+
+.submit:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #000000;
+}
+
+/* ── Footer note ── */
+.footNote {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: #333333;
+  margin: 0;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.footPhone {
+  color: #000000;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+  transition: opacity 150ms ease;
+}
+
+.footPhone:hover {
+  opacity: 0.7;
+}
+
+/* ── Success state panel ── */
+.success {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 44px 36px;
+  background: #ffffff;
+  border: 2px solid #1a1a1a;
+  border-left: 8px solid #FFE500;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.08);
+}
+
+.successEye {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #111111;
+  font-weight: 800;
+  margin: 0;
+}
+
+.successTitle {
+  font-family: var(--font-heading);
+  font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #111111;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.successBody {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  color: #333333;
+  margin: 0;
+}
+
+.successPhone {
+  display: inline-flex;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  color: #000000;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Responsive: collapse 2-col to 1-col on mobile ── */
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .field {
+    border-right: none;
+    border-bottom: 2px solid #1a1a1a;
+  }
+
+  .field:last-child {
+    border-bottom: none;
+  }
+
+  .foot {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px 16px;
+  }
+
+  .submit {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .footNote {
+    text-align: center;
+  }
+}

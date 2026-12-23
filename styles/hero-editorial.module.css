@@ -1,0 +1,406 @@
+/* ==================================================================
+   Editorial hero — split 45/55, brand left, inventory right.
+
+   This is deliberately NOT a centred headline over a background image.
+   The left side carries the brand argument, the right side carries the
+   actual stock, and the bottom edge is a compact category rail that both
+   selects the stage and links to the family.
+
+   It never rotates on a timer. The brief is explicit: visitors need time
+   to read, and rapid movement is especially hard on older users and on
+   people with motion sensitivity. The default view is complete without
+   any interaction at all.
+   ================================================================== */
+
+.hero {
+  max-width: var(--bmg-maxw);
+  margin: 0 auto;
+  padding: clamp(28px, 4.2vw, 68px) var(--bmg-edge) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  gap: clamp(28px, 4vw, 72px);
+  align-items: center;
+}
+
+/* ---------------------------------------------------------------- *
+ *  left — the brand argument
+ * ---------------------------------------------------------------- */
+
+.copy {
+  max-width: 34rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 clamp(14px, 1.6vw, 22px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bmg-yellow-deep);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  background: var(--bmg-signal);
+}
+
+.headline {
+  margin: 0 0 clamp(16px, 1.8vw, 26px);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(40px, 5.4vw, 82px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: var(--bmg-ink);
+}
+
+.headline span {
+  display: block;
+}
+
+/* the second line carries the accent, so yellow stays an accent */
+.headline em {
+  font-style: normal;
+  color: var(--bmg-ink);
+  box-shadow: inset 0 -0.16em 0 var(--bmg-signal);
+}
+
+.body {
+  margin: 0 0 clamp(22px, 2.4vw, 34px);
+  font-size: clamp(16px, 1.06vw, 18px);
+  line-height: 1.62;
+  color: var(--bmg-ink-soft);
+  max-width: var(--bmg-measure);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: clamp(18px, 2vw, 28px);
+}
+
+/* dark text on yellow — 12.1:1. The brand action colour. */
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 26px;
+  background: var(--bmg-signal);
+  color: var(--bmg-carbon);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  border: 1px solid var(--bmg-signal);
+  border-radius: var(--bmg-radius);
+  transition: background var(--mo-fast) var(--bmg-ease),
+    border-color var(--mo-fast) var(--bmg-ease);
+}
+
+.btnPrimary:hover,
+.btnPrimary:focus-visible {
+  background: var(--bmg-yellow-hi);
+  border-color: var(--bmg-yellow-hi);
+}
+
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 24px;
+  background: transparent;
+  color: var(--bmg-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  border: 1px solid var(--bmg-line-lit);
+  border-radius: var(--bmg-radius);
+  transition: border-color var(--mo-fast) var(--bmg-ease),
+    background var(--mo-fast) var(--bmg-ease);
+}
+
+.btnGhost:hover,
+.btnGhost:focus-visible {
+  border-color: var(--bmg-ink);
+  background: var(--bmg-surface-2);
+}
+
+.btnArrow {
+  width: 17px;
+  height: 17px;
+  transition: transform var(--mo-fast) var(--bmg-ease);
+}
+
+.btnPrimary:hover .btnArrow,
+.btnPrimary:focus-visible .btnArrow,
+.btnGhost:hover .btnArrow,
+.btnGhost:focus-visible .btnArrow {
+  transform: translateX(4px);
+}
+
+/* the physical-store fact — mono, quiet, and never hidden behind a hover */
+.storeLine {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--bmg-gray);
+}
+
+.storeDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bmg-signal);
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------- *
+ *  right — the product stage
+ * ---------------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--bmg-surface-2);
+  border-radius: var(--bmg-radius);
+}
+
+/* All families are stacked; only the selected one is opaque, so switching is
+   a true crossfade with no reflow and no flash of empty frame. `.slideIn` is
+   `.leaving .slide`-style — the class hook the reduced-motion rule collapses. */
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--mo-base) var(--bmg-ease-in-out);
+}
+
+.slideOn {
+  opacity: 1;
+}
+
+.slideImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* crop into the product band: the banners carry their own headline across
+     the top third, and the stage supplies the title itself */
+  object-position: center 76%;
+}
+
+/* a scrim only where the meta panel sits, so legibility never depends on
+   whatever the photograph happens to be doing */
+.meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: clamp(16px, 2.2vw, 30px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  background: linear-gradient(
+    to top,
+    rgba(16, 16, 16, 0.82) 0%,
+    rgba(16, 16, 16, 0.6) 42%,
+    rgba(16, 16, 16, 0) 100%
+  );
+  color: var(--bmg-on-carbon);
+}
+
+.metaText {
+  min-width: 0;
+}
+
+.metaTitle {
+  margin: 0 0 5px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(19px, 1.7vw, 27px);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.metaLine {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--bmg-on-carbon-soft);
+  max-width: 34ch;
+}
+
+.counter {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--bmg-on-carbon-soft);
+  text-align: right;
+}
+
+.counter b {
+  color: var(--bmg-signal);
+  font-weight: 500;
+}
+
+.stageCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  /* 44px minimum tap height, even though it reads as a text link */
+  min-height: 44px;
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--bmg-on-carbon);
+  border-bottom: 2px solid var(--bmg-signal);
+  padding-bottom: 2px;
+}
+
+.stageCta span {
+  transition: transform var(--mo-fast) var(--bmg-ease);
+}
+
+.stageCta:hover span,
+.stageCta:focus-visible span {
+  transform: translateX(4px);
+}
+
+/* ---------------------------------------------------------------- *
+ *  bottom edge — compact category rail (selects the stage AND links)
+ * ---------------------------------------------------------------- */
+
+.rail {
+  grid-column: 1 / -1;
+  margin-top: clamp(26px, 3.4vw, 54px);
+  border-top: 1px solid var(--bmg-line);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.railItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 16px 18px 16px 0;
+  color: var(--bmg-ink-soft);
+  transition: color var(--mo-fast) var(--bmg-ease);
+}
+
+/* the yellow rule marks the selected family — and it is the same element
+   that fills on hover, so selection and affordance read as one thing */
+.railItem::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--bmg-signal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--mo-base) var(--bmg-ease);
+}
+
+.railItemActive::before,
+.railItem:hover::before,
+.railItem:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.railItemActive {
+  color: var(--bmg-ink);
+}
+
+.railNum {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--bmg-gray-2);
+}
+
+.railItemActive .railNum {
+  color: var(--bmg-yellow-deep);
+}
+
+.railLabel {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(13px, 1.02vw, 15px);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+/* ---------------------------------------------------------------- *
+ *  responsive — mobile is its own design, not a squeezed desktop
+ * ---------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: clamp(24px, 4vw, 40px);
+  }
+  .copy {
+    max-width: 40rem;
+  }
+  .frame {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero {
+    padding-top: 22px;
+  }
+  .headline {
+    font-size: clamp(34px, 11vw, 52px);
+  }
+  .frame {
+    /* one dominant product image rather than five squeezed into the fold */
+    aspect-ratio: 4 / 3;
+  }
+  .meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .counter {
+    text-align: left;
+  }
+  .rail {
+    /* a two-column grid keeps every family reachable without a swipe */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .actions {
+    gap: 10px;
+  }
+  .btnPrimary,
+  .btnGhost {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 54px;
+  }
+}

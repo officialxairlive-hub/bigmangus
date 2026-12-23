@@ -1,0 +1,210 @@
+/* ==================================================================
+   Hero category slideshow — cross-fades the category banners.
+
+   Two modes:
+     .wrap / .viewport          boxed, 16:9, sits inside the hero column
+     .wrapFull / .viewportFull  full-bleed, fills the hero section
+
+   The index is owned by Hero so it stays in step with the yellow
+   underline in the navbar ribbon.
+================================================================== */
+
+.wrap {
+  position: relative;
+  /* the vh term stops the 16:9 box from getting too tall on short screens */
+  width: min(100%, 1180px, 110vh);
+  margin-inline: auto;
+}
+
+/* a warm halo that slowly breathes behind the box — the page's one bit of
+   ambient motion, and it is what stops the hero reading as a static poster */
+.wrap::before {
+  content: "";
+  position: absolute;
+  inset: -16% -12%;
+  z-index: -1;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(245, 200, 66, 0.3),
+    transparent 72%
+  );
+  filter: blur(30px);
+  pointer-events: none;
+  animation: bmgHalo 7s ease-in-out infinite;
+}
+
+@keyframes bmgHalo {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bmg-surface);
+  border: 1px solid var(--bmg-line);
+  box-shadow: var(--bmg-shadow-lg);
+}
+
+/* ---------------- full-bleed mode ---------------- */
+
+.wrapFull {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  z-index: 1;
+}
+
+/* the halo is a boxed-mode flourish; edge to edge it just muddies the photo */
+.wrapFull::before {
+  display: none;
+}
+
+.viewportFull {
+  aspect-ratio: auto;
+  height: 100%;
+  border: none;
+  box-shadow: none;
+  background: #0d0d10;
+}
+
+/* Scrim: the top band is gone — it darkened the first 24% of the frame and read
+   as the navbar slicing the artwork. Only a soft foot remains, so the dots and
+   the CTA row have a consistent bed. */
+.viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 54%,
+    rgba(8, 8, 12, 0.6) 100%
+  );
+}
+
+/* every slide stays mounted and cross-fades — no remount flash */
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.75s var(--bmg-ease);
+}
+
+.on {
+  opacity: 1;
+}
+
+/* The banner is shown WHOLE — never cropped by the header, the ribbon or the
+   viewport shape. The blurred `.backdrop` fills whatever the frame has left. */
+.img {
+  object-fit: contain;
+  object-position: center;
+}
+
+.backdrop {
+  object-fit: cover;
+  filter: blur(34px) saturate(1.1) brightness(0.4);
+  transform: scale(1.12);
+}
+
+/* ---------------- manual controls ---------------- */
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: clamp(40px, 3.8vw, 52px);
+  height: clamp(40px, 3.8vw, 52px);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 50%;
+  background: rgba(10, 10, 14, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  /* white glyph — this sat at ink-on-dark before and was effectively invisible */
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.25s var(--bmg-ease),
+    border-color 0.25s var(--bmg-ease), color 0.25s var(--bmg-ease),
+    transform 0.25s var(--bmg-ease);
+}
+
+.arrow svg {
+  width: 42%;
+  height: 42%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.arrow:hover {
+  background: var(--bmg-yellow);
+  border-color: var(--bmg-yellow);
+  color: #101010;
+}
+
+.arrow:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.prev {
+  left: clamp(12px, 1.6vw, 26px);
+}
+
+.next {
+  right: clamp(12px, 1.6vw, 26px);
+}
+
+.dots {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(16px, 1.5vw, 22px);
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+}
+
+.dot {
+  width: clamp(18px, 1.8vw, 26px);
+  height: 3px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: background-color 0.3s var(--bmg-ease),
+    transform 0.3s var(--bmg-ease);
+}
+
+.dot:hover {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.dotOn {
+  background: var(--bmg-yellow);
+  transform: scaleY(1.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: none;
+  }
+}

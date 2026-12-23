@@ -1,0 +1,696 @@
+/* ================================================================
+   Sig Sauer Style Store Module
+   ================================================================ */
+
+.storeSection {
+  position: relative;
+  width: 100%;
+  background-color: var(--bmg-page);
+  color: var(--bmg-ink);
+  font-family: var(--font-body), sans-serif;
+  padding-bottom: 80px;
+  overflow: hidden;
+}
+
+/* ---------------- 1. Store Hero Banner ---------------- */
+/* NOTE: intentionally kept DARK — deliberate dark hero banner block that sits
+   inside the otherwise light store (intentional contrast; see report). */
+.storeBanner {
+  position: relative;
+  width: 100%;
+  min-height: 260px;
+  background: radial-gradient(circle at 50% 30%, #1c1d22 0%, #0b0c0e 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  overflow: hidden;
+}
+
+.bannerOverlay {
+  position: absolute;
+  inset: 0;
+  background: 
+    linear-gradient(90deg, rgba(0,0,0,0.8) 0%, transparent 30%, transparent 70%, rgba(0,0,0,0.8) 100%),
+    radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.7) 100%);
+  pointer-events: none;
+}
+
+.bannerContent {
+  position: relative;
+  z-index: 2;
+  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bannerBadge {
+  display: inline-block;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: #f5c842;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.bannerTitle {
+  font-family: var(--font-heading), sans-serif;
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin: 0 0 16px 0;
+  line-height: 1;
+}
+
+.bannerBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5c842;
+  color: #000000;
+  font-family: var(--font-ui), sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 12px 32px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 20px rgba(245, 200, 66, 0.25);
+}
+
+.bannerBtn:hover {
+  background: #ffe066;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(245, 200, 66, 0.4);
+}
+
+/* ---------------- 2. Sub-Header Toolbar ---------------- */
+.storeToolbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  background: var(--bmg-surface);
+  border-bottom: 2px solid var(--bmg-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 52px;
+}
+
+.toolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.filterToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bmg-surface-2);
+  color: var(--bmg-ink);
+  border: 1px solid var(--bmg-line);
+  padding: 8px 18px;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filterToggleBtn:hover {
+  border-color: var(--bmg-yellow);
+  color: var(--bmg-yellow-deep);
+}
+
+.categoryTitle {
+  font-family: var(--font-ui), sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--bmg-ink);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 12px;
+  color: var(--bmg-gray);
+}
+
+.productCount {
+  font-weight: 500;
+}
+
+.selectGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.selectLabel {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bmg-gray-2);
+}
+
+.selectInput {
+  background: var(--bmg-surface-2);
+  color: var(--bmg-ink);
+  border: 1px solid var(--bmg-line);
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.selectInput:focus {
+  border-color: #f5c842;
+}
+
+/* ---------------- 3. Store Body Layout ---------------- */
+.storeBody {
+  display: flex;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 30px 24px;
+  gap: 30px;
+}
+
+/* ---------------- 4. Sidebar Filters ---------------- */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--bmg-surface);
+  border: 1px solid var(--bmg-line);
+  padding: 20px;
+  border-radius: 4px;
+  height: fit-content;
+}
+
+.filterGroup {
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--bmg-line-soft);
+  padding-bottom: 20px;
+}
+
+.filterGroup:last-child {
+  margin-bottom: 0;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.filterHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bmg-ink);
+  margin-bottom: 14px;
+  cursor: pointer;
+}
+
+.filterOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--bmg-gray);
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.filterOption:hover {
+  color: var(--bmg-ink);
+}
+
+.checkbox {
+  width: 15px;
+  height: 15px;
+  accent-color: #f5c842;
+  cursor: pointer;
+}
+
+/* ---------------- 5. Main Product Grid ---------------- */
+.mainGrid {
+  flex: 1;
+}
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+/* Sig Sauer Exact Card Styling */
+.productCard {
+  background: var(--bmg-surface);
+  color: var(--bmg-ink);
+  border: 1px solid var(--bmg-line);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.productCard:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--bmg-shadow);
+}
+
+/* Top restriction bar */
+.cardTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bmg-surface-2);
+  border-bottom: 1px solid var(--bmg-line-soft);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.restrictionTag {
+  color: var(--bmg-gray);
+}
+
+.locationTag {
+  color: var(--bmg-ink);
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.locationTag:hover {
+  color: var(--bmg-yellow-deep);
+}
+
+/* Card Image Stage */
+.cardImageStage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--bmg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.cardImg {
+  object-fit: contain;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.productCard:hover .cardImg {
+  transform: scale(1.04);
+}
+
+/* Image switcher thumbnails */
+.thumbGroup {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 4px 8px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.thumbDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d8d5cc;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.thumbDotActive {
+  background: var(--bmg-ink);
+  transform: scale(1.25);
+}
+
+/* Card Content */
+.cardContent {
+  padding: 18px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  text-align: center;
+  background: var(--bmg-surface);
+}
+
+.cardTitle {
+  font-family: var(--font-ui), sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  color: var(--bmg-ink);
+  text-transform: uppercase;
+  margin: 0 0 10px 0;
+  min-height: 44px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cardRating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #ffb400;
+  margin-bottom: 12px;
+}
+
+.reviewCount {
+  color: var(--bmg-gray-2);
+  font-size: 10.5px;
+  margin-left: 4px;
+}
+
+.cardPrice {
+  font-family: var(--font-ui), sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--bmg-ink);
+  margin-top: auto;
+  margin-bottom: 14px;
+}
+
+/* Card Actions Bottom Footer */
+.cardFooter {
+  display: flex;
+  border-top: 1px solid var(--bmg-line-soft);
+  background: var(--bmg-surface-2);
+}
+
+.compareBtn {
+  width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--bmg-line-soft);
+  color: var(--bmg-gray-2);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.compareBtn:hover {
+  color: var(--bmg-ink);
+}
+
+.addToCartBtn {
+  flex: 1;
+  padding: 14px 10px;
+  background: transparent;
+  border: none;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bmg-ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.addToCartBtn:hover {
+  background: #f5c842;
+  color: #000000;
+}
+
+.addedToast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 999;
+  background: #f5c842;
+  color: #000000;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 14px 24px;
+  border-radius: 4px;
+  box-shadow: var(--bmg-shadow);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: slideUp 0.3s ease forwards;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Modal Styling */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modalContent {
+  background: var(--bmg-surface);
+  color: var(--bmg-ink);
+  max-width: 860px;
+  width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  box-shadow: var(--bmg-shadow-lg);
+}
+
+.modalCloseBtn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  background: var(--bmg-surface-2);
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.modalCloseBtn:hover {
+  background: #f5c842;
+}
+
+.modalGallery {
+  background: var(--bmg-surface);
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.modalMainImg {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.modalThumbs {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.modalThumb {
+  width: 50px;
+  height: 50px;
+  border: 2px solid var(--bmg-line);
+  cursor: pointer;
+  position: relative;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.modalThumbActive {
+  border-color: #f5c842;
+}
+
+.modalDetails {
+  padding: 36px 30px;
+  display: flex;
+  flex-direction: column;
+}
+
+.modalTitle {
+  font-family: var(--font-heading), sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 0 0 10px 0;
+  line-height: 1.2;
+}
+
+.modalPrice {
+  font-family: var(--font-ui), sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--bmg-ink);
+  margin-bottom: 16px;
+}
+
+.modalDesc {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--bmg-ink-soft);
+  margin-bottom: 20px;
+}
+
+.specList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px 0;
+  border-top: 1px solid var(--bmg-line-soft);
+  border-bottom: 1px solid var(--bmg-line-soft);
+  padding-block: 12px;
+  font-size: 12px;
+  color: var(--bmg-gray);
+}
+
+.specList li {
+  display: flex;
+  justify-content: space-between;
+  padding-block: 4px;
+}
+
+.specList span:last-child {
+  font-weight: 700;
+  color: var(--bmg-ink);
+}
+
+.modalActions {
+  margin-top: auto;
+  display: flex;
+  gap: 12px;
+}
+
+.qtySelector {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--bmg-line);
+}
+
+.qtyBtn {
+  width: 36px;
+  height: 44px;
+  background: var(--bmg-surface-2);
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.qtyVal {
+  width: 40px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.modalAddBtn {
+  flex: 1;
+  background: #f5c842;
+  color: #000000;
+  border: none;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.modalAddBtn:hover {
+  background: #ffe066;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .storeBody {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+  }
+  .modalContent {
+    grid-template-columns: 1fr;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}

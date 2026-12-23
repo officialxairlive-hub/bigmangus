@@ -1,0 +1,849 @@
+/* ==================================================================
+   The category rows on the homepage.
+
+   The hero has its own stylesheet — hero-cinematic.module.css. This file
+   is only the rows beneath it.
+
+   Motion budget:
+     · staggered card entrance   on scroll, once, 60ms apart
+     · card hover lift + image zoom
+   Nothing animates `filter`, `clip-path` or `backdrop-filter`, and no
+   layout property is animated, so there is nothing here to stutter.
+   ================================================================== */
+
+/* ---------------------------------------------------------------- *
+ *  category rows
+ * ---------------------------------------------------------------- */
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(52px, 6vw, 104px);
+  max-width: var(--bmg-maxw);
+  margin: 0 auto;
+  /* The top padding is deliberately much smaller than the bottom one. At an
+     equal value this opened a ~111px band of empty warm-stone immediately
+     below the hero film, which reads as a rendering bug rather than as
+     spacing — the video appears to have a white bar under it. The hero now
+     also fills the fold, so the first row is met at the scroll rather than
+     glimpsed under the film. */
+  padding: clamp(28px, 2.4vw, 44px) var(--bmg-edge) clamp(56px, 6.4vw, 112px);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+}
+
+.rowHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(18px, 2vw, 30px);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--bmg-line);
+}
+
+.rowTitleWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  align-items: flex-start;
+}
+
+.rowCtaWrap {
+  display: inline-flex;
+  margin-top: 6px;
+  margin-bottom: 2px;
+}
+
+.rowTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(34px, 4.35vw, 66px);
+  line-height: 0.98;
+  letter-spacing: -0.034em;
+  color: var(--bmg-ink);
+  text-wrap: balance;
+}
+
+.yellowWord {
+  color: var(--bmg-signal-vivid, #f5c842);
+}
+
+.rowPhoto .rowTitle,
+.rowPhoto .yellowWord {
+  color: #ffffff !important;
+}
+
+.rowPhoto .rowSub {
+  color: #ffffff !important;
+}
+
+.rowPhoto .rowHint {
+  color: #ffffff !important;
+}
+
+.rowPhoto .rowCta {
+  background: var(--bmg-signal-vivid, #f5c842);
+  border-color: var(--bmg-signal-vivid, #f5c842);
+  color: #000000;
+  font-weight: 800;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+.rowPhoto .rowCta:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
+  border-radius: 0 !important;
+}
+
+.rowSub {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(16px, 1.15vw, 19px);
+  line-height: 1.35;
+  color: var(--bmg-ink-soft);
+}
+
+/*
+ * The gesture hint, under the heading.
+ *
+ * Deliberately quiet — it is an instruction, not a feature — but it has to be
+ * legible, so it sits at the mobile micro-label floor rather than below it. Two
+ * spans and only one is ever shown: the gesture really is different on a phone,
+ * and "hover" is an instruction a touch visitor cannot carry out.
+ *
+ * Chosen by input capability, not by viewport width. A narrow window on a
+ * desktop still has a mouse, and a large tablet may have neither.
+ */
+.rowHint {
+  margin: 0;
+  font-family: var(--font-mono);
+  /* 11.5px mono at 10% tracking was a whisper. It is an instruction people
+     have to act on, so it is now readable without leaning in. */
+  font-weight: 600;
+  font-size: 13.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bmg-gray);
+}
+
+.hintHover {
+  display: none;
+}
+
+.hintHold {
+  display: inline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hintHover {
+    display: inline;
+  }
+  .hintHold {
+    display: none;
+  }
+}
+
+
+/* ---- the grid ---- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 26px);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bmg-white);
+  /* Borderless: the soft shadow and the tinted picture panel define the card,
+     which is what reads as current. 14px against the site's 2px elsewhere is
+     deliberate — this row is a product carousel, not a printed page. */
+  border: 1px solid rgba(16, 16, 16, 0.05);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(16, 16, 16, 0.04), 0 1px 1px rgba(16, 16, 16, 0.03);
+  /* the entrance is driven by the reveal hook; opacity/transform only */
+  transition: border-color var(--mo-fast) var(--bmg-ease),
+    transform var(--mo-base) var(--bmg-ease),
+    box-shadow var(--mo-base) var(--bmg-ease);
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  padding: 13%;
+  /* A soft top-lit panel instead of a white void with a hairline under it.
+     The gradient is what makes the product look photographed rather than
+     pasted onto the card. */
+  background: linear-gradient(180deg, #fafaf8 0%, #efede7 100%);
+  overflow: hidden;
+}
+
+.cardImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform var(--mo-slow, 520ms) var(--bmg-ease);
+}
+
+/* "from Bags & Cases" — the small label for a card that was pulled in to
+   fill a row its own category could not complete */
+.fromTag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 4px 8px;
+  background: var(--bmg-surface-2);
+  color: var(--bmg-gray);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: var(--bmg-radius);
+}
+
+.offerTag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 4px 9px;
+  background: var(--bmg-signal);
+  color: var(--bmg-carbon);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: var(--bmg-radius);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  padding: clamp(16px, 1.5vw, 22px);
+}
+
+.cardBrand {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bmg-gray);
+}
+
+.cardName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: -0.016em;
+  color: var(--bmg-ink);
+}
+
+.cardSpec {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--bmg-gray);
+}
+
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.price {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  color: var(--bmg-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.was {
+  font-size: 14px;
+  color: var(--bmg-gray-2);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+
+.enquiry {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bmg-yellow-deep);
+}
+
+.cardCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 16px;
+  background: var(--bmg-surface-2);
+  color: var(--bmg-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: var(--bmg-radius);
+  transition: background var(--mo-fast) var(--bmg-ease);
+}
+
+.card:hover .cardCta,
+.cardCta:hover,
+.cardCta:focus-visible {
+  background: var(--bmg-signal);
+}
+
+/* ---- staggered entrance (JS adds data-reveal; JS-off is never hidden) ---- */
+
+.card[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.card[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--mo-reveal) var(--bmg-ease),
+    transform var(--mo-reveal) var(--bmg-ease),
+    border-color var(--mo-fast) var(--bmg-ease),
+    box-shadow var(--mo-base) var(--bmg-ease);
+}
+
+/* ---------------------------------------------------------------- *
+ *  responsive
+ * ---------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .thumb {
+    padding: 8%;
+  }
+  .cardCta {
+    min-height: 46px;
+  }
+  .rowHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 460px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* The row's link out to the store, as a button rather than a text link —
+   the landing page asks for "Go to Store" and a button is what that says. */
+.rowCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 2px solid var(--bmg-ink);
+  border-radius: 0 !important;
+  background: var(--bmg-white);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--bmg-ink);
+  transition: background var(--mo-fast) var(--bmg-ease),
+    border-color var(--mo-fast) var(--bmg-ease),
+    color var(--mo-fast) var(--bmg-ease),
+    transform var(--mo-fast) var(--bmg-ease);
+}
+
+.rowCta:hover,
+.rowCta:focus-visible {
+  background: var(--bmg-signal-vivid);
+  border-color: var(--bmg-signal-vivid);
+  color: var(--bmg-carbon);
+  transform: translateY(-1px);
+}
+
+/* A product name is a link on a row card. */
+.cardName a {
+  color: inherit;
+}
+
+.cardName a:hover,
+.cardName a:focus-visible {
+  color: var(--bmg-yellow-deep);
+}
+
+
+/* The landing row's per-card action. Same weight as the store's "View Details"
+   so the two read as the same gesture, and the card name links to the same
+   place from above. */
+.cardOpen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--bmg-carbon);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  white-space: nowrap;
+  transition: background var(--mo-fast) var(--bmg-ease),
+    color var(--mo-fast) var(--bmg-ease);
+}
+
+.cardOpen:hover,
+.cardOpen:focus-visible {
+  background: var(--bmg-signal-vivid);
+  color: var(--bmg-carbon);
+}
+
+
+/* ==================================================================
+   The scrolling row.
+
+   The track carries the product list twice and travels exactly -50%, so the
+   instant the first copy clears the left edge the second occupies the same
+   pixels — the loop has no seam and no gap. 48s for the full circuit, which
+   reads as a steady drift rather than a conveyor belt; it was 72s, which the
+   client found too slow to notice.
+
+   Only `transform` moves, so this stays on the compositor and never triggers
+   layout. Under reduced motion the animation is absent and the same track
+   becomes an ordinary sideways scroll.
+   ================================================================== */
+
+.rowHeadEnd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.marqueeToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1.5px solid var(--bmg-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14.5px;
+  color: var(--bmg-ink-soft);
+  cursor: pointer;
+  transition: border-color var(--mo-fast) var(--bmg-ease),
+    color var(--mo-fast) var(--bmg-ease);
+}
+
+.marqueeToggle:hover,
+.marqueeToggle:focus-visible {
+  border-color: var(--bmg-ink);
+  color: var(--bmg-ink);
+}
+
+.marqueeGlyph {
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+.marquee {
+  position: relative;
+  overflow: hidden;
+  /* Vertical breathing room so a card that grows on hover is not guillotined
+     by the clip. 16px covers half of a 5% lift on the tallest card here. */
+  padding-block: 16px;
+  /* Feather the ends so cards slide out rather than being guillotined by the
+     container edge. Pure gradient, no filter, so nothing here is animated. */
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 4%,
+    #000 96%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 4%,
+    #000 96%,
+    transparent 100%
+  );
+}
+
+.marqueeTrack {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: bmg-marquee 48s linear infinite;
+}
+
+.marqueeSet {
+  display: flex;
+  gap: clamp(16px, 1.8vw, 28px);
+  padding-right: clamp(16px, 1.8vw, 28px);
+}
+
+/*
+ * A press stops the row; a hover does not.
+ *
+ * Hovering only enlarges. Stopping the row on hover sounds helpful but leaves
+ * it stopped almost permanently, because the pointer crosses the row on its way
+ * to anywhere else on the page. A press is deliberate — someone holding a
+ * product down is saying "I am looking at this one" — so it is the honest
+ * trigger for stopping the motion, and it now works the same whether the press
+ * comes from a mouse button or a finger.
+ *
+ * `[data-hold]` is set from pointer events rather than CSS `:active`, because
+ * `:active` is dropped the moment the pointer moves a few pixels, which would
+ * make the pause flicker during an ordinary press.
+ *
+ * Keyboard focus pauses it too. Tabbing into the row is someone reaching for a
+ * specific link, and a target that slides out from under the focus ring is
+ * unusable — that is not a preference, it is the difference between the row
+ * being navigable by keyboard or not.
+ *
+ * `:focus-visible`, not `:focus-within`. A mouse press on a link also focuses
+ * it, so `:focus-within` caught every click too and left the row stopped after
+ * the visitor had let go — the hold looked like it had jammed. `:focus-visible`
+ * is true only when the browser decided a focus ring should be shown, which
+ * means the keyboard, which is exactly the case this rule is for.
+ *
+ * The Pause button remains the real control, and it is what a visitor with
+ * motion sensitivity is pointed at.
+ */
+.marquee:has(:focus-visible) .marqueeTrack,
+.marquee[data-paused] .marqueeTrack,
+.marquee[data-hold] .marqueeTrack {
+  animation-play-state: paused;
+}
+
+/*
+ * Older engines without `:has()` fall back to `:focus-within`. The cost is that
+ * a mouse click leaves the row stopped until focus moves; the alternative, no
+ * rule at all, would make the row unreachable by keyboard.
+ */
+@supports not selector(:has(*)) {
+  .marquee:focus-within .marqueeTrack {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes bmg-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    /* Half the track is exactly one full copy of the list. */
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Fixed card width — a marquee needs a deterministic step, and flex-basis in
+   a max-content track would make the two copies unequal if content differed. */
+/*
+ * Cards, sized so the product is actually legible in the row.
+ *
+ * At 216px on a 390px phone the square shot inside was only ~168px wide after
+ * the 11% surround, which is small enough that you are looking at a shape
+ * rather than at the object. 264px and a 9% surround takes the product itself
+ * to ~214px — a 27% larger subject in the same row, and still 1.5 cards
+ * visible at once so the row clearly reads as something that slides.
+ */
+.marquee .card {
+  flex: 0 0 auto;
+  width: clamp(230px, 18vw, 270px);
+  border-radius: 0px;
+  border: 1px solid #e5e5e5;
+  box-shadow: none;
+  background: #ffffff;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.marquee .card:hover,
+.marquee .card[data-hold] {
+  border-color: #000000;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transform: translateY(-4px);
+  z-index: 5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No motion by default: the track becomes a normal sideways scroll and every
+     product is still present and reachable. */
+  .marqueeTrack {
+    animation: none;
+  }
+
+  .marquee {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  /* …unless the visitor asks for it. The Play button sets data-run, and an
+     explicit request outranks the system preference — otherwise a guest whose
+     Mac reduces motion would have no way to see the row move at all. */
+  .marquee[data-run] .marqueeTrack {
+    animation: bmg-marquee 48s linear infinite;
+  }
+}
+
+@media (max-width: 640px) {
+  .rowHeadEnd {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+
+/* The corner mark on a row or marquee card. */
+/* Top-right and quiet. Bottom-left at 82% sat under the product like a
+   watermark on a stock photo; a corner mark at 45% reads as a maker's stamp. */
+.cardMark {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: clamp(32px, 3.2vw, 42px);
+  height: auto;
+  opacity: 0.45;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Both card thumbs need to be the positioning context for it. */
+.thumb {
+  position: relative;
+}
+
+
+/* ==================================================================
+   The card's hover.
+
+   The whole card is a link, and it lifts and grows under the cursor. The
+   animation is on .cardLink rather than .card because .card carries the scroll
+   reveal's transform — two transforms on one element would overwrite instead
+   of combining.
+
+   Only transform and box-shadow move; nothing here touches layout, so the row
+   cannot reflow while the cursor is on it.
+   ================================================================== */
+
+.cardLink {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  /* no will-change: nothing transforms this element any more, and promoting a
+     compositing layer for every card in a 20-card marquee costs real frames */
+}
+
+/* One hover, one gesture. The card used to translate up 4px AND scale its
+   whole contents 1.08 — two transforms fighting, and scaled type goes soft.
+   Now the card lifts and the photograph breathes inside a frame that stays put,
+   which is the modern reading of the same idea. */
+.card:hover,
+.card[data-hold],
+.card:focus-within {
+  transform: translateY(-6px);
+  border-color: rgba(16, 16, 16, 0.1);
+  box-shadow: 0 24px 48px -16px rgba(16, 16, 16, 0.24),
+    0 2px 6px rgba(16, 16, 16, 0.05);
+  z-index: 2;
+}
+
+.card:hover .cardImg,
+.card[data-hold] .cardImg,
+.card:focus-within .cardImg {
+  transform: scale(1.06);
+}
+
+/* ==== MICRO-LABEL FLOOR (mobile) ====
+   The homepage row cards carry the brand name as a 10.5px mono label, which
+   on a phone reads as a grey smudge above the product name rather than as a
+   word. It was the last thing on the site still under the 11px floor — the
+   earlier sweep skipped this sheet by mistake. */
+@media (max-width: 860px) {
+  .cardBrand {
+    font-size: 11.5px;
+  }
+  .marqueeGlyph {
+    font-size: 11.5px;
+  }
+  .offerTag {
+    font-size: 11.5px;
+  }
+
+  .marqueeGlyph {
+    font-size: 10.5px;
+  }
+}
+
+
+/* ==================================================================
+   The photographic row (Hot Today).
+
+   One image behind the whole section — the heading, the controls and the
+   cards that slide under them — held down by a flat dark overlay. No
+   gradient, no wash, no second treatment: the photograph is the ground and
+   the overlay only exists to make white type and white cards legible on it.
+
+   The band breaks out of the page's side padding so it runs edge to edge;
+   the padding is added back inside so the content sits exactly where it did.
+   ================================================================== */
+
+.rowPhoto {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* Match hero viewport display area so section fills the screen without peeking */
+  min-height: calc(var(--fold-h, 100svh) - var(--header-h, 76px));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  scroll-margin-top: var(--header-h, 76px);
+  /* True edge-to-edge, not just "wider than the column": .rows is capped at
+     1500px and centred, so a negative margin only reaches the viewport on
+     narrow screens. 50% - 50vw is measured from the container's centre, which
+     lands on the viewport edge at any width. */
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  /* .rows is capped at 1500px and centred, so its column starts at the edge
+     PLUS whatever the viewport leaves over at that cap. A bare edge padding
+     here put the band's headline 50px left of every other section on a wide
+     screen — the one remaining misalignment on the page. */
+  padding-inline: calc(
+    max(calc((100vw - var(--bmg-maxw)) / 2), 0px) + var(--bmg-edge)
+  );
+  padding-block: clamp(36px, 5vh, 64px);
+  background: var(--bmg-carbon);
+}
+
+.rowBg {
+  z-index: 0;
+  object-fit: cover;
+  object-position: 50% 46%;
+  filter: saturate(0.72) contrast(1.04);
+}
+
+.rowScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(8, 9, 11, 0.74);
+}
+
+.rowPhoto .rowHead,
+.rowPhoto .marquee {
+  position: relative;
+  z-index: 2;
+}
+
+/* The head was ink-on-paper; on the photograph it has to invert, including
+   the hairline under it and the two controls. */
+.rowPhoto .rowTitle {
+  color: #fff !important;
+}
+
+.rowPhoto .rowSub {
+  color: #ffffff !important;
+}
+
+.rowPhoto .rowHint {
+  color: #ffffff !important;
+}
+
+.rowPhoto .rowHead {
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+}
+
+.rowPhoto .marqueeToggle {
+  border-color: rgba(255, 255, 255, 0.34);
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.rowPhoto .marqueeToggle:hover,
+.rowPhoto .marqueeToggle:focus-visible {
+  border-color: #fff;
+  color: #fff;
+}
+
+/* The cards are white and stay white: on this ground they are the only thing
+   at full brightness, which is what makes the row read as product rather than
+   as another photograph. The shadow they carried against paper does nothing
+   here, so it is replaced by a real drop so they sit on the image. */
+.rowPhoto .card {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* A full-bleed dark band next to a page that is otherwise warm stone shows
+   every millimetre of gutter as a white bar: 36px above it against the hero,
+   97px below it against the tile grid. Both read as rules drawn between
+   sections rather than as spacing, so the container stops padding vertically
+   altogether and the dark blocks meet each other edge to edge. */
+.rows:has(.rowPhoto) {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .rowBg {
+    object-position: 50% 38%;
+  }
+
+  .rowPhoto {
+    min-height: auto;
+    padding-block: 36px;
+  }
+
+  .marquee .card {
+    width: clamp(210px, 68vw, 250px);
+  }
+}

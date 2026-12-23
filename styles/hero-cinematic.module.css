@@ -1,0 +1,588 @@
+/* ==================================================================
+   The hero: one looping studio film, the metallic emblem over it, the
+   slogan, two calls to action.
+
+   Median of the source footage is a WHITE studio — measured mean 0.97
+   in the top fifth and a pure-white pixel in every horizontal band. So
+   the overlay is not decoration: at 0 the backdrop is ~1.0 and white
+   type on it measures 1.0:1. Three layers do the work, and all three
+   are static (nothing animated here but the film itself):
+
+     1. .overlay   the flat black wash — the "little black overlay"
+     2. .pool      a soft radial, so the emblem has a bed without
+                   flattening the whole frame
+     3. .vignette  corner falloff, for cinema
+
+   Measured backdrop behind each element and the ratios are in the
+   README table — the numbers, not a judgement call.
+   ================================================================== */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* Fill the fold exactly: the real viewport height minus the real header
+     height, both measured and published by SiteHeader. At a fixed 88svh the
+     film stopped short of the fold and the gap under it read as a fault; at
+     plain 100svh it was still 15px short under an emulated phone viewport,
+     because svh and the layout viewport can disagree. --fold-h is the honest
+     number, with svh only as the no-JS fallback. */
+  min-height: calc(var(--fold-h, 100svh) - var(--header-h, 76px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  /* The poster frame is the hero's base layer, not a video attribute. That
+     gives three things for free: no flash before the film decodes, a real
+     first paint on slow connections, and a genuine hero for reduced-motion
+     visitors once the video is hidden. */
+  background-color: #0a0a0c;
+  background-image: var(--poster);
+  background-size: cover;
+  background-position: 50% 45%;
+  background-repeat: no-repeat;
+}
+
+/* ---------------- the film ---------------- */
+
+.video {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 45%;
+}
+
+/* ---------------- the darkening ---------------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(8, 9, 11, var(--overlay, 0.42));
+}
+
+.pool {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  /*
+   * Re-centred and enlarged when the hero became a reel of product films.
+   *
+   * It used to sit at 42% and 74%/58%, which framed the old single film
+   * nicely — but the lock-up (emblem, slogan, buttons) is centred at 50% and
+   * runs from roughly a third of the way down to two thirds, so the buttons
+   * were sitting out near the old pool's edge with almost no scrim under them.
+   *
+   * These films also have genuinely white passages, unlike the white-studio
+   * film before them: at their brightest they take the slogan band to
+   * 246/255, and white type on that, through the old stack, measured 2.4:1.
+   * The films are graded to cap their highlights (see the README), and this
+   * pool covers the whole lock-up rather than just its top half.
+   *
+   * Measured across 64 frames of the four graded films, in the exact rectangles
+   * the type occupies: emblem 5.4:1, slogan 6.8:1, buttons 6.6:1. The pool
+   * below is the lightest one that carries all three.
+   */
+  background: radial-gradient(
+    78% 64% at 50% 50%,
+    rgba(8, 9, 11, 0.7) 0%,
+    rgba(8, 9, 11, 0.52) 76%,
+    rgba(8, 9, 11, 0) 100%
+  );
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(
+    118% 78% at 50% 44%,
+    rgba(0, 0, 0, 0) 36%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+}
+
+/* ---------------- the lock-up ---------------- */
+
+.inner {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 1240px;
+  padding: clamp(32px, 5vh, 64px) var(--bmg-edge);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(14px, 2vh, 22px);
+}
+
+/* The emblem is metallic silver on transparency, so over a white studio it
+   would wash out to nothing on its own. The drop-shadow is what separates the
+   metal from the footage — and it is a STATIC filter, never an animated one. */
+.emblem {
+  width: clamp(240px, 34vw, 500px);
+  max-height: min(32vh, 260px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 34px rgba(0, 0, 0, 0.62))
+    drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+}
+
+.slogan {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: clamp(14px, 1.15vw, 19px);
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75);
+}
+
+/* ==================================================================
+   The two hero calls to action.
+
+   ── What was wrong ──────────────────────────────────────────────
+   The gold button carried a *coloured* glow (a 38px blur of its own
+   yellow). A coloured blur under a button is the single most common
+   template tell there is — it makes the button look like it is floating
+   above the page rather than sitting on the film.
+
+   The outlined button was a 42% black chip: neither solid nor
+   transparent, so over moving footage it read as a smudge, and its
+   legibility changed with whatever the film happened to be doing.
+
+   ── What it is now ──────────────────────────────────────────────
+   One solid, one outlined — the confident pair. The solid button is a
+   flat gold block with a tight *dark* shadow, so it reads as an object
+   lying on the film. The second is a hairline outline with no fill at
+   all. The hierarchy is unmistakable and neither one goes muddy.
+
+   Labels are uppercase and tracked, set on Archivo's narrow axis. That
+   is a CSS transform, not a content change — the admin editor still
+   reads "Explore Store", and the rendered label is a considered one.
+
+   Interaction is a wipe plus an arrow shift, both transform-only. No
+   colour is animated that a compositor cannot handle.
+   ================================================================== */
+
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: clamp(10px, 1.1vw, 16px);
+  width: 100%;
+  margin-top: clamp(2px, 0.8vh, 10px);
+}
+
+.btn,
+.btnGhost {
+  position: relative;
+  isolation: isolate; /* keeps the hover wipe behind the label, not the page */
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 clamp(20px, 2vw, 30px);
+  font-family: var(--font-display);
+  font-stretch: var(--bmg-w-narrow);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  border-radius: var(--bmg-radius);
+  white-space: nowrap;
+  transition: transform 180ms var(--bmg-ease), box-shadow 180ms var(--bmg-ease),
+    border-color 180ms var(--bmg-ease), color 180ms var(--bmg-ease);
+}
+
+/* the wipe: a transform-only scaleX from the left edge */
+.btn::after,
+.btnGhost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 340ms var(--bmg-ease);
+}
+
+/* ---- primary: a flat gold block ---- */
+.btn {
+  background: var(--bmg-signal-vivid);
+  border: 0;
+  color: var(--bmg-carbon);
+  /* a DARK, tight shadow — depth without the coloured halo */
+  box-shadow: 0 6px 20px rgba(8, 9, 11, 0.46);
+}
+
+.btn::after {
+  background: #ffd21f;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  box-shadow: 0 9px 26px rgba(8, 9, 11, 0.54);
+  transform: translateY(-1px);
+}
+
+/* ---- secondary ----
+   It was a 1px hairline at 46% white sitting on dark footage — it read as
+   decoration, not as something you can press. A 2px edge and a faint dark fill
+   make it unmistakably a button without turning the hero into two gold blocks. */
+.btnGhost {
+  background: rgba(10, 11, 12, 0.42);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: 0.05em;
+}
+
+.btnGhost::after {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.btnGhost:hover,
+.btnGhost:focus-visible {
+  border-color: rgba(255, 255, 255, 0.86);
+  transform: translateY(-1px);
+}
+
+/* the wipe fires on hover AND on keyboard focus, so the two states match */
+.btn:hover::after,
+.btn:focus-visible::after,
+.btnGhost:hover::after,
+.btnGhost:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.btnArrow {
+  transition: transform 220ms var(--bmg-ease);
+}
+
+.btn:hover .btnArrow,
+.btn:focus-visible .btnArrow {
+  transform: translateX(4px);
+}
+
+/* Each button needs its OWN focus ring, because one ring colour cannot work on
+   both. Carbon on the gold block is 11.4:1; gold on the dark outline is 9.6:1.
+   A single gold ring would have been invisible on the gold button, and the
+   global carbon ring was invisible on both.
+
+   These are scoped through .btns on purpose: the section now carries
+   .bmg-on-carbon, whose `:focus-visible { outline-color: gold }` rule has the
+   same specificity as `.btn:focus-visible` and would otherwise win on source
+   order and paint a gold ring on the gold button. */
+.btns .btn:focus-visible {
+  outline: 2px solid var(--bmg-carbon);
+  outline-offset: 3px;
+}
+
+.btns .btnGhost:focus-visible {
+  outline: 2px solid var(--bmg-signal-vivid);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btnGhost,
+  .btn::after,
+  .btnGhost::after,
+  .btnArrow {
+    transition-duration: 1ms;
+  }
+
+  .btn:hover,
+  .btnGhost:hover,
+  .btn:focus-visible,
+  .btnGhost:focus-visible {
+    transform: none;
+  }
+
+  .btn:hover .btnArrow,
+  .btn:focus-visible .btnArrow {
+    transform: none;
+  }
+}
+
+/* (the arrow shift lives with the button block above — this was a duplicate
+   that sat after the reduced-motion query and quietly re-enabled the movement
+   for visitors who had asked for less of it) */
+
+/* ---------------- the film's pause control ----------------
+   A looping background film is moving content for more than five seconds, so
+   WCAG 2.2.2 requires a mechanism to stop it. This is that mechanism, and it
+   is deliberately small — it should be findable, not prominent. */
+
+.videoToggle {
+  position: absolute;
+  z-index: 5;
+  right: clamp(16px, 2.4vw, 40px);
+  bottom: clamp(14px, 2.6vh, 30px);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 15px;
+  background: rgba(8, 9, 11, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--bmg-radius);
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 200ms var(--bmg-ease), color 200ms var(--bmg-ease);
+}
+
+.videoToggle:hover {
+  border-color: rgba(255, 255, 255, 0.7);
+  color: #fff;
+}
+
+/* ---------------- narrow ---------------- */
+
+@media (max-width: 860px) {
+  .hero {
+    min-height: calc(var(--fold-h, 100svh) - var(--header-h, 76px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .inner {
+    padding: clamp(24px, 4vh, 40px) var(--bmg-edge);
+  }
+
+  .btns {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 320px;
+    gap: 10px;
+  }
+
+  .btn,
+  .btnGhost {
+    width: 100%;
+    min-height: 48px;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 460px) {
+  .emblem {
+    width: min(78vw, 340px);
+  }
+}
+
+/* ---------------- reduced motion ----------------
+   The film never starts; the poster is the hero. The pause control is hidden
+   because there is nothing to pause. */
+
+@media (prefers-reduced-motion: reduce) {
+  .video {
+    display: none;
+  }
+
+  .btn,
+  .btnGhost,
+  .btnArrow,
+  .videoToggle {
+    transition: none;
+  }
+
+  .btn:hover,
+  .btnGhost:hover,
+  .btn:hover .btnArrow {
+    transform: none;
+  }
+
+  .videoToggle {
+    display: none;
+  }
+}
+
+
+/* ==================================================================
+   Dead centre.
+
+   The lock-up used to sit under the navigation, which left the bottom of the
+   frame empty. With the rows gone, the hero is the whole page, so the emblem,
+   the slogan and the two buttons sit in the true middle of the visible area —
+   horizontally and vertically.
+   ================================================================== */
+
+.hero {
+  align-items: center;
+}
+
+.inner {
+  justify-content: center;
+  /* symmetric: any leftover space is shared top and bottom, so the block is
+     optically centred rather than pushed down by an asymmetric top pad */
+  padding: clamp(24px, 4vh, 56px) var(--bmg-edge);
+}
+
+@media (max-width: 860px) {
+  /* Still symmetric, so the block stays in the true middle on a phone too.
+     The extra bottom room for the pause control comes from the hero's own
+     padding, not from pushing the lock-up off centre. */
+  .inner {
+    padding-top: clamp(24px, 4vh, 56px);
+    padding-bottom: clamp(24px, 4vh, 56px);
+  }
+}
+
+
+/* ==================================================================
+   Dead centre, with buttons that behave on a phone.
+
+   Superseded the earlier "lifted off centre" pass: the client wants the emblem
+   exactly in the middle of the frame.
+   ================================================================== */
+
+.hero {
+  align-items: center;
+}
+
+.inner {
+  padding-top: 0;
+  padding-bottom: clamp(96px, 24vh, 220px);
+}
+
+/* the Store button was eating the whole width on a phone: cap it and let the
+   two sit as a tidy pair, one solid, one outlined */
+.btns {
+  gap: clamp(10px, 1.2vw, 16px);
+  max-width: 560px;
+}
+
+.btn,
+.btnGhost {
+  min-height: 52px;
+  padding: 0 clamp(20px, 2.2vw, 36px);
+  /* 15px, not 13.5: these are the two most important words on the page */
+  font-size: 15px;
+  /* letter-spacing is NOT reset here — the tracked uppercase label is the
+     whole treatment, and this block used to flatten it back to 0.01em. */
+}
+
+/* No shadow override here either. This block used to re-apply a 38px blur of
+   the button's own yellow, which quietly undid the flat treatment above on
+   every viewport wider than 860px. */
+
+@media (max-width: 860px) {
+  .inner {
+    padding-top: 0;
+    padding-bottom: clamp(72px, 18vh, 150px);
+  }
+
+  .btns {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    gap: 10px;
+  }
+
+  .btn,
+  .btnGhost {
+    /* side by side, sized to their labels — not two full-width slabs */
+    width: auto;
+    flex: 0 1 auto;
+    min-height: 48px;
+    padding: 0 18px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 400px) {
+  .btn,
+  .btnGhost {
+    padding: 0 14px;
+    font-size: 12.5px;
+    min-height: 46px;
+  }
+}
+
+
+/* ==================================================================
+   Scaled for an older reader.
+
+   The emblem and the buttons both come down a step — but the button label
+   stays at 15px and the target height at 48px, because "smaller" must not
+   become "hard to read" for the audience this shop actually serves.
+   ================================================================== */
+
+.emblem {
+  width: clamp(280px, 40vw, 580px);
+  max-height: min(38vh, 310px);
+  object-fit: contain;
+}
+
+.slogan {
+  font-size: clamp(14px, 1.15vw, 18px);
+}
+
+.btn,
+.btnGhost {
+  min-height: 48px;
+  padding: 0 clamp(18px, 2vw, 28px);
+  font-size: clamp(13px, 1vw, 14px);
+  gap: 9px;
+}
+
+.btnArrow,
+.btn .btnArrow {
+  width: 15px;
+  height: 15px;
+}
+
+/* dead centre — symmetric, so any leftover space is shared top and bottom */
+.inner {
+  padding: clamp(24px, 4vh, 48px) var(--bmg-edge);
+}
+
+@media (max-width: 860px) {
+  .hero {
+    min-height: calc(var(--fold-h, 100svh) - var(--header-h, 76px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .emblem {
+    width: min(84vw, 360px);
+    max-height: 210px;
+  }
+
+  .inner {
+    padding: clamp(20px, 3vh, 36px) var(--bmg-edge);
+    gap: 14px;
+  }
+
+  .btns {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 320px;
+    gap: 10px;
+  }
+
+  .btn,
+  .btnGhost {
+    min-height: 48px;
+    padding: 0 18px;
+    font-size: 13.5px;
+  }
+}

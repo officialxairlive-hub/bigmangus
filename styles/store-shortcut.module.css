@@ -1,0 +1,171 @@
+/* ==================================================================
+   The floating "Go to store" button.
+
+   Small, low-right, and yellow. It has to be hittable with a thumb without
+   being a thing you keep noticing, so it is a 44px pill in the corner rather
+   than anything with a shadow that reads as an alert.
+
+   Right-hand side because that is the thumb's corner on a phone held in the
+   right hand, and because the left is where the prose lives — a heading or a
+   paragraph running long used to end underneath it.
+   ================================================================== */
+
+.fab {
+  position: fixed;
+  right: clamp(12px, 1.6vw, 22px);
+  bottom: calc(clamp(12px, 1.6vw, 22px) + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 0;
+
+  background: var(--bmg-signal-vivid);
+  color: var(--bmg-carbon);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13.5px;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+
+  /*
+   * A nudge, roughly every five seconds.
+   *
+   * Not a loop and not a bounce from rest — it sits still for most of the
+   * cycle, gives two short hops, then settles. Continuous motion in the corner
+   * of every page is what makes a site feel cheap; a reminder you catch out of
+   * the corner of your eye is not.
+   *
+   * Transform only, so it stays on the compositor and never reflows the page.
+   */
+  animation: bmg-fab-nudge 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+
+  transition: background var(--mo-fast) var(--bmg-ease),
+    color var(--mo-fast) var(--bmg-ease),
+    box-shadow var(--mo-fast) var(--bmg-ease);
+}
+
+/* Two hops, then a long rest. */
+@keyframes bmg-fab-nudge {
+  0%,
+  62%,
+  100% {
+    transform: translateY(0);
+  }
+  68% {
+    transform: translateY(-7px);
+  }
+  74% {
+    transform: translateY(0);
+  }
+  79% {
+    transform: translateY(-3px);
+  }
+  84% {
+    transform: translateY(0);
+  }
+}
+
+/* Inverts to carbon on hover, and the nudge stops — a moving target is harder
+   to hit, and by then the visitor has already found it. */
+.fab:hover,
+.fab:focus-visible {
+  animation: none;
+  background: var(--bmg-carbon);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(16, 16, 16, 0.28);
+}
+
+.fab:active {
+  transform: translateY(0);
+}
+
+/* A static dot, not a pulse — the one flourish, and it costs nothing. Dark
+   on the yellow, so it reads as a marker rather than as another yellow. */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bmg-carbon);
+  flex: 0 0 auto;
+  transition: background var(--mo-fast) var(--bmg-ease);
+}
+
+.fab:hover .dot,
+.fab:focus-visible .dot {
+  background: var(--bmg-signal-vivid);
+}
+
+.arrow {
+  flex: 0 0 auto;
+  transition: transform var(--mo-fast) var(--bmg-ease);
+}
+
+.fab:hover .arrow,
+.fab:focus-visible .arrow {
+  transform: translateX(2px);
+}
+
+/* ---------------- phones ----------------
+   A bigger target, tighter to the corner, and still clear of the footer — the
+   footer already carries 66px of clearance for exactly this. */
+
+@media (max-width: 640px) {
+  .fab {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    min-height: 50px;
+    padding: 0 20px;
+    font-size: 14px;
+    gap: 10px;
+    box-shadow: 0 5px 16px rgba(16, 16, 16, 0.24);
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+  }
+}
+
+/* The narrowest phones: the dot steps aside so the pill stays short, but the
+   target does not change. */
+@media (max-width: 360px) {
+  .fab {
+    padding: 0 18px;
+    gap: 8px;
+    font-size: 13.5px;
+  }
+
+  .dot {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No nudge at all. The button is still there, still yellow, still in the
+     corner — it simply holds still. */
+  .fab {
+    animation: none;
+    transition: none;
+  }
+
+  .fab:active {
+    transform: none;
+  }
+
+  .fab:hover .arrow,
+  .fab:focus-visible .arrow {
+    transform: none;
+  }
+}
+
+/* Printing a page should not staple a button to the corner. */
+@media print {
+  .fab {
+    display: none;
+  }
+}

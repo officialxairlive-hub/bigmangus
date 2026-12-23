@@ -1,0 +1,336 @@
+/* ==================================================================
+   Legal and policy pages.
+
+   These are read, not browsed, so the type is set for reading: a
+   single measured column, comfortably leaded, with the policy list
+   kept in view on the left rather than buried in the footer.
+   ================================================================== */
+
+.wrap {
+  max-width: var(--bmg-maxw);
+  margin: 0 auto;
+  padding: clamp(40px, 5vw, 84px) var(--bmg-edge) clamp(64px, 7vw, 120px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(32px, 4vw, 64px);
+}
+
+@media (min-width: 1000px) {
+  .wrap {
+    grid-template-columns: 268px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* ---------------- the index / sidebar ---------------- */
+
+.aside {
+  position: sticky;
+  top: 96px;
+}
+
+.asideTitle {
+  margin: 0 0 14px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bmg-gray);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.list a {
+  display: block;
+  padding: 11px 12px;
+  border-left: 2px solid var(--bmg-line);
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--bmg-ink-soft);
+  transition: border-color var(--mo-fast) var(--bmg-ease),
+    background var(--mo-fast) var(--bmg-ease),
+    color var(--mo-fast) var(--bmg-ease);
+}
+
+.list a:hover,
+.list a:focus-visible {
+  border-left-color: var(--bmg-signal);
+  background: var(--bmg-surface-2);
+  color: var(--bmg-ink);
+}
+
+.listCurrent a {
+  border-left-color: var(--bmg-ink);
+  background: var(--bmg-surface-2);
+  color: var(--bmg-ink);
+  font-weight: 600;
+}
+
+/* ---------------- the document ---------------- */
+
+.doc {
+  max-width: 74ch;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bmg-yellow-deep);
+}
+
+.title {
+  margin: 0 0 14px;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(28px, 3.4vw, 46px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--bmg-ink);
+}
+
+.summary {
+  margin: 0 0 12px;
+  font-size: clamp(16px, 1.25vw, 18.5px);
+  line-height: 1.6;
+  color: var(--bmg-gray);
+}
+
+.updated {
+  margin: 0 0 38px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--bmg-line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bmg-gray-2);
+}
+
+.section {
+  margin-bottom: clamp(28px, 3vw, 42px);
+}
+
+.sectionHead {
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(17px, 1.5vw, 21px);
+  letter-spacing: -0.015em;
+  color: var(--bmg-ink);
+}
+
+.sectionBody {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.72;
+  color: var(--bmg-ink-soft);
+}
+
+.sectionBody + .sectionBody {
+  margin-top: 14px;
+}
+
+/* ---------------- the index cards ---------------- */
+
+.indexGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: clamp(12px, 1.4vw, 20px);
+  margin-top: clamp(26px, 3vw, 44px);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(20px, 2.2vw, 30px);
+  background: var(--bmg-surface);
+  border: 1px solid var(--bmg-line);
+  border-radius: 4px;
+  transition: transform var(--mo-base) var(--bmg-ease),
+    border-color var(--mo-base) var(--bmg-ease),
+    box-shadow var(--mo-base) var(--bmg-ease);
+}
+
+.card:hover,
+.card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--bmg-ink);
+  box-shadow: var(--bmg-shadow);
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.015em;
+  color: var(--bmg-ink);
+}
+
+.cardBody {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--bmg-gray);
+}
+
+.cardCta {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bmg-yellow-deep);
+}
+
+.card:hover .cardCta {
+  color: var(--bmg-ink);
+}
+
+/* ---------------- the "needs sign-off" block ----------------
+   Editorial, not customer copy. It vanishes on its own once a policy's
+   `pending` array is emptied. */
+
+.pending {
+  margin-top: clamp(34px, 3.6vw, 54px);
+  padding: 20px 22px;
+  background: #fff8e6;
+  border: 1px solid #f0dca6;
+  border-left: 3px solid var(--bmg-signal-vivid);
+  border-radius: 3px;
+}
+
+.pendingTitle {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #7a5c00;
+}
+
+.pendingList {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #5c4500;
+}
+
+.pendingNote {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #7a5c00;
+}
+
+/* ---------------- help strip ---------------- */
+
+.help {
+  margin-top: clamp(36px, 4vw, 60px);
+  padding: clamp(22px, 2.4vw, 34px);
+  background: var(--bmg-carbon);
+  border-radius: 4px;
+  color: var(--bmg-on-carbon);
+}
+
+.helpTitle {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(17px, 1.5vw, 21px);
+  color: #fff;
+}
+
+.helpBody {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--bmg-on-carbon-soft);
+  max-width: 60ch;
+}
+
+.helpRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.helpBtn,
+.helpBtnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 20px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 3px;
+}
+
+.helpBtn {
+  background: var(--bmg-signal-vivid);
+  color: var(--bmg-carbon);
+}
+
+.helpBtnGhost {
+  border: 1.5px solid var(--bmg-btn-edge-dark);
+  color: #fff;
+}
+
+.helpBtnGhost:hover,
+.helpBtnGhost:focus-visible {
+  border-color: #fff;
+}
+
+/* ==== MICRO-LABEL FLOOR (mobile) ====
+   These labels are set at 10.5px and below — the "sparingly used" mono
+   micro-labels. That reads as texture on a phone rather than as words, so
+   the whole set steps up together on small screens. Desktop is untouched. */
+@media (max-width: 860px) {
+  .asideTitle {
+    font-size: 11.5px;
+  }
+  .cardCta {
+    font-size: 11.5px;
+  }
+  .eyebrow {
+    font-size: 11.5px;
+  }
+  .pendingTitle {
+    font-size: 11.5px;
+  }
+}
+
+/* ==== TOUCH TARGETS (mobile) ====
+   Anything tappable gets 44px of height. These were text-sized links sitting
+   in a row — fine with a mouse, a coin-toss with a thumb. */
+@media (max-width: 860px) {
+  .noticeLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

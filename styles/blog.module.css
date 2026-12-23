@@ -1,0 +1,594 @@
+/* ==================================================================
+   The journal — the article list and the article itself.
+
+   Set for reading: a measured column, real lead, and a list where the
+   newest piece is allowed to be visibly bigger than the rest rather than
+   every card being the same size.
+   ================================================================== */
+
+/* ---------------- the section head on /training ---------------- */
+
+.journalHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(16px, 3vw, 48px);
+  flex-wrap: wrap;
+  padding-top: 13px;
+  padding-bottom: 18px;
+  margin-bottom: clamp(20px, 2.4vw, 36px);
+  border-top: 2px solid var(--bmg-ink);
+  border-bottom: 1px solid var(--bmg-line);
+}
+
+.journalEyebrow {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bmg-yellow-deep);
+}
+
+.journalTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(24px, 2.8vw, 38px);
+  letter-spacing: -0.03em;
+  color: var(--bmg-ink);
+}
+
+.journalNote {
+  max-width: 40ch;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--bmg-ink-soft);
+}
+
+/* The newest piece spans two columns where there is room for it. */
+@media (min-width: 860px) {
+}
+
+/* ---------------- one article ---------------- */
+
+.postWrap {
+  padding-bottom: clamp(56px, 6vw, 110px);
+}
+
+.post {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: clamp(24px, 3vw, 52px) var(--bmg-edge) 0;
+}
+
+.postCrumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(18px, 2vw, 30px);
+  font-size: 13.5px;
+  color: var(--bmg-gray-2);
+}
+
+.postCrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  margin-left: -12px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--bmg-ink);
+  transition: background var(--mo-fast) var(--bmg-ease);
+}
+
+.postCrumbs a:hover,
+.postCrumbs a:focus-visible {
+  background: var(--bmg-surface-2);
+}
+
+.postCrumbs [aria-current="page"] {
+  color: var(--bmg-gray-2);
+  max-width: min(60vw, 44ch);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.postHead {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.postMeta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bmg-yellow-deep);
+}
+
+.postTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(30px, 4vw, 54px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--bmg-ink);
+  text-wrap: balance;
+}
+
+.postExcerpt {
+  margin: 0;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.6;
+  color: var(--bmg-gray);
+}
+
+.postTags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.postTag {
+  padding: 5px 12px;
+  border: 1px solid var(--bmg-line-strong);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bmg-ink-soft);
+}
+
+.postCover {
+  margin: clamp(26px, 3vw, 44px) 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bmg-surface-2);
+}
+
+.postCoverImg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---------------- the body ---------------- */
+
+.postBody {
+  font-size: clamp(16.5px, 1.2vw, 18px);
+  line-height: 1.76;
+  color: var(--bmg-ink-soft);
+}
+
+.postP {
+  margin: 0 0 1.35em;
+}
+
+.postH2 {
+  margin: 2em 0 0.7em;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(20px, 1.9vw, 27px);
+  line-height: 1.16;
+  letter-spacing: -0.024em;
+  color: var(--bmg-ink);
+}
+
+.postBody > .postH2:first-child {
+  margin-top: 0;
+}
+
+.postUl {
+  margin: 0 0 1.35em;
+  padding-left: 1.25em;
+}
+
+.postUl li {
+  margin-bottom: 0.45em;
+}
+
+.postBody a {
+  color: var(--bmg-yellow-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.postBody a:hover {
+  color: var(--bmg-ink);
+}
+
+.postQuote {
+  margin: 1.8em 0;
+  padding: 4px 0 4px clamp(18px, 2vw, 26px);
+  border-left: 3px solid var(--bmg-signal-vivid);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(18px, 1.7vw, 24px);
+  line-height: 1.4;
+  letter-spacing: -0.018em;
+  color: var(--bmg-ink);
+}
+
+.postFigure {
+  margin: 1.8em 0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.postImg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---------------- attachments ---------------- */
+
+.postAttachments,
+.postRelated {
+  margin-top: clamp(34px, 4vw, 58px);
+  padding-top: clamp(20px, 2.2vw, 30px);
+  border-top: 1px solid var(--bmg-line);
+}
+
+.postAttachmentsTitle {
+  margin: 0 0 16px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bmg-gray);
+}
+
+.attachList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.attach {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: #fff;
+  border: 1px solid var(--bmg-line);
+  border-radius: 4px;
+  transition: border-color var(--mo-fast) var(--bmg-ease),
+    transform var(--mo-fast) var(--bmg-ease);
+}
+
+.attach:hover,
+.attach:focus-visible {
+  border-color: var(--bmg-ink);
+  transform: translateX(3px);
+}
+
+.attachKindPdf,
+.attachKindLink {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+}
+
+.attachKindPdf {
+  background: #b3261e;
+  color: #fff;
+}
+
+.attachKindLink {
+  background: var(--bmg-signal-vivid);
+  color: var(--bmg-carbon);
+}
+
+.attachLabel {
+  flex: 1 1 auto;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--bmg-ink);
+}
+
+.attach svg {
+  color: var(--bmg-gray-2);
+}
+
+/* ---------------- foot ---------------- */
+
+.postFoot {
+  margin-top: clamp(30px, 3.4vw, 52px);
+}
+
+.postBack {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--bmg-line-strong);
+  border-radius: 3px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--bmg-ink);
+  transition: border-color var(--mo-fast) var(--bmg-ease),
+    background var(--mo-fast) var(--bmg-ease);
+}
+
+.postBack:hover {
+  border-color: var(--bmg-ink);
+  background: var(--bmg-surface-2);
+}
+
+.postRelatedList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.postRelatedLink {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bmg-line);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--bmg-ink-soft);
+  transition: color var(--mo-fast) var(--bmg-ease),
+    padding-left var(--mo-fast) var(--bmg-ease);
+}
+
+.postRelatedLink:hover,
+.postRelatedLink:focus-visible {
+  color: var(--bmg-ink);
+  padding-left: 6px;
+}
+
+/* ==== MICRO-LABEL FLOOR (mobile) ====
+   These labels are set at 10.5px and below — the "sparingly used" mono
+   micro-labels. That reads as texture on a phone rather than as words, so
+   the whole set steps up together on small screens. Desktop is untouched. */
+@media (max-width: 860px) {
+  .attachKindLink {
+    font-size: 11.5px;
+  }
+  .attachKindPdf {
+    font-size: 11.5px;
+  }
+  .journalEyebrow {
+    font-size: 11.5px;
+  }
+  .postAttachmentsTitle {
+    font-size: 11.5px;
+  }
+  .postMeta {
+    font-size: 11.5px;
+  }
+  .postTag {
+    font-size: 11.5px;
+  }
+}
+
+/* ==========================================================================
+/* ==========================================================================
+   THE MAGAZINE EDITORIAL GRID — /training and /articles
+   ========================================================================== */
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 40px);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.item {
+  display: flex;
+  min-width: 0;
+}
+
+.itemLead {
+  grid-column: 1 / -1;
+}
+
+.itemLink {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--bmg-white);
+  border: 1px solid var(--bmg-line-soft);
+  border-radius: 10px;
+  overflow: hidden;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  transition: transform var(--mo-fast) var(--bmg-ease),
+    border-color var(--mo-fast) var(--bmg-ease),
+    box-shadow var(--mo-fast) var(--bmg-ease);
+}
+
+.itemLink:hover,
+.itemLink:focus-visible {
+  border-color: rgba(245, 200, 66, 0.65);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.09);
+}
+
+/* Featured lead story layout */
+.itemLead .itemLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.itemThumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--bmg-surface-2);
+}
+
+.itemLead .itemThumb {
+  height: 100%;
+  aspect-ratio: auto;
+  min-height: 320px;
+}
+
+.itemImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+  transition: transform 700ms var(--bmg-ease);
+}
+
+.itemLink:hover .itemImg,
+.itemLink:focus-visible .itemImg {
+  transform: scale(1.04);
+}
+
+.itemBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(22px, 2.6vw, 36px);
+  gap: 12px;
+}
+
+.itemMeta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bmg-gray);
+}
+
+.tagBadge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: rgba(245, 200, 66, 0.14);
+  color: var(--bmg-yellow-deep);
+  border: 1px solid rgba(245, 200, 66, 0.35);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.docBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--bmg-surface-2);
+  color: var(--bmg-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.itemTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--bmg-ink);
+  transition: color var(--mo-fast) var(--bmg-ease);
+}
+
+.itemLead .itemTitle {
+  font-size: clamp(28px, 3.2vw, 44px);
+  line-height: 1.02;
+}
+
+.itemLink:hover .itemTitle,
+.itemLink:focus-visible .itemTitle {
+  color: var(--bmg-yellow-deep);
+}
+
+.itemDeck {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--bmg-ink-soft);
+}
+
+.itemLead .itemDeck {
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.itemRead {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bmg-yellow-deep);
+  border: none;
+  background: transparent;
+  padding: 0;
+  transition: transform var(--mo-fast) var(--bmg-ease);
+}
+
+.itemLink:hover .itemRead,
+.itemLink:focus-visible .itemRead {
+  transform: translateX(4px);
+}
+
+@media (max-width: 860px) {
+  .list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .itemLead .itemLink {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .itemLead .itemThumb {
+    aspect-ratio: 16 / 9;
+    min-height: auto;
+  }
+}

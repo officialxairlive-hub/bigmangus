@@ -1,0 +1,1521 @@
+/* ==================================================================
+   Big Man Guns — Landing Page CSS
+   Pure Black Navbar -> Hero Section -> Categories Section (Wheel)
+================================================================== */
+
+.pageWrapper {
+  position: relative;
+  min-height: 100vh;
+  background: var(--bmg-page);
+  color: var(--bmg-ink);
+}
+
+/* ---------------- Navbar Contact Info ---------------- */
+.navContactInfo {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.2vw, 20px);
+  margin-right: auto; /* Push next elements right if needed, but since it's between nav and actions, it sits nicely */
+}
+
+.navContactLink {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* sat at #ccc from the dark theme — on the light header that was unreadable */
+  color: var(--bmg-gray) !important;
+  text-decoration: none;
+  font-family: var(--font-body), sans-serif;
+  font-size: clamp(11px, 0.9vw, 13px);
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.navContactLink:hover {
+  color: var(--bmg-ink) !important;
+}
+
+.navContactIcon {
+  color: var(--bmg-yellow);
+  font-size: 14px;
+}
+
+.navContactText {
+  white-space: nowrap;
+}
+
+/* ---------------- 1. Pure Black Header / Navbar ---------------- */
+.pureBlackHeader {
+  position: relative;
+  z-index: 20;
+  /* flat white — the top bar stays a single clean surface */
+  background: #ffffff;
+  border-bottom: 1px solid rgba(245, 200, 66, 0.3);
+  width: 100%;
+  padding-inline: var(--bmg-edge);
+  /* a soft lift; the old 0.45-alpha black was a dark-theme shadow */
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03), 0 8px 26px rgba(28, 24, 12, 0.07);
+}
+
+.topInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 1.4vw, 24px);
+  padding-block: clamp(7px, 0.7vw, 10px);
+  max-width: 1400px;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+/* Compact monogram in navbar instead of full brand name */
+.navLogo {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(18px, 1.6vw, 24px);
+  letter-spacing: 0.1em;
+  color: var(--bmg-ink);
+  line-height: 1;
+}
+
+.navLogo em {
+  font-style: normal;
+  color: var(--bmg-yellow);
+}
+
+/* Full brand name (used in mobile drawer) */
+.brandText {
+  display: flex;
+  line-height: 0.88;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(22px, 2vw, 28px);
+  letter-spacing: 0.04em;
+  color: var(--bmg-ink);
+}
+
+.brandText em {
+  font-style: normal;
+  color: var(--bmg-yellow);
+  margin-left: 4px;
+}
+
+.nav {
+  display: flex;
+  gap: clamp(12px, 1.3vw, 24px);
+  margin-right: auto;
+}
+
+.navLink {
+  position: relative;
+  padding-block: 4px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: clamp(10px, 0.78vw, 11.5px);
+  letter-spacing: 0.045em;
+  color: var(--bmg-ink) !important;
+  transition: color 0.25s var(--bmg-ease);
+}
+
+.navLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--bmg-yellow);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--bmg-ease);
+}
+
+.navLink:hover {
+  color: var(--bmg-yellow) !important;
+}
+.navLink:hover::after {
+  transform: scaleX(1);
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 0.8vw, 12px);
+  flex: 0 0 auto;
+}
+
+.searchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIconGlyph {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  color: var(--bmg-gray);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: clamp(120px, 11vw, 180px);
+  height: 32px;
+  padding-left: 32px;
+  padding-right: 12px;
+  background: rgba(0, 0, 0, 0.07);
+  border: 1px solid var(--bmg-line);
+  border-radius: 8px;
+  color: var(--bmg-ink);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  outline: none;
+  transition: border-color 0.25s var(--bmg-ease), background-color 0.25s var(--bmg-ease);
+}
+
+.searchInput::placeholder {
+  color: var(--bmg-gray);
+  font-size: 11px;
+}
+
+.searchInput:focus {
+  border-color: var(--bmg-yellow);
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.whiteIconGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.whiteIconLink {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  background: transparent;
+  border: none;
+  color: var(--bmg-ink);
+  transition: color 0.25s var(--bmg-ease), transform 0.2s var(--bmg-ease);
+}
+
+.whiteIconLink:hover {
+  color: var(--bmg-yellow);
+  transform: translateY(-1px);
+}
+
+.whiteIconGlyph {
+  width: 19px;
+  height: 19px;
+}
+
+.iconBtn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--bmg-line);
+  border-radius: 8px;
+  color: var(--bmg-gray);
+  transition: border-color 0.25s var(--bmg-ease), color 0.25s var(--bmg-ease);
+}
+
+.iconBtn:hover {
+  border-color: var(--bmg-ink);
+  color: var(--bmg-ink);
+}
+
+.iconGlyph {
+  width: 14px;
+  height: 14px;
+}
+
+.topCta {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  border: 1px solid var(--bmg-yellow);
+  background: var(--bmg-yellow);
+  border-radius: 8px;
+  color: #000;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(10px, 0.78vw, 11.5px);
+  letter-spacing: 0.055em;
+  transition: border-color 0.25s var(--bmg-ease),
+    background-color 0.25s var(--bmg-ease), color 0.25s var(--bmg-ease);
+}
+
+.topCta:hover {
+  border-color: var(--bmg-yellow-hi);
+  background: var(--bmg-yellow-hi);
+  color: #000;
+}
+
+.menuBtn {
+  display: none;
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--bmg-line);
+  border-radius: 8px;
+}
+
+.menuBtn span {
+  position: absolute;
+  left: 9px;
+  width: 16px;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.35s var(--bmg-ease), opacity 0.25s;
+}
+.menuBtn span:nth-child(1) {
+  top: 13px;
+}
+.menuBtn span:nth-child(2) {
+  top: 17.5px;
+}
+.menuBtn span:nth-child(3) {
+  top: 22px;
+}
+.menuBtn[aria-expanded="true"] span:nth-child(1) {
+  top: 17.5px;
+  transform: rotate(45deg);
+}
+.menuBtn[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+.menuBtn[aria-expanded="true"] span:nth-child(3) {
+  top: 17.5px;
+  transform: rotate(-45deg);
+}
+
+.drawer {
+  display: none;
+}
+
+/* ---------------- 2. Hero Section — slideshow + CTA bar ---------------- */
+.heroSection {
+  position: relative;
+  isolation: isolate;
+  /* header + ribbon, then the artwork, then the CTA bar */
+  min-height: calc(100vh - 113px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0d0d10;
+}
+
+/* the artwork area — takes whatever height the CTA bar leaves it */
+.heroMedia {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* CTA bar: part of the hero, sitting BELOW the artwork rather than over it */
+.heroCtas {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: clamp(16px, 1.7vw, 24px) var(--bmg-edge);
+  background: #0d0d10;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* the ribbon is hidden below 960px, so only the header is in play */
+@media (max-width: 960px) {
+  .heroSection {
+    min-height: calc(100vh - 65px);
+  }
+}
+
+/* On a phone a full-height hero would eat the whole screen, so the artwork frame
+   sets the height and the CTA bar sits under it. The frame matches the banner's
+   own 16:9 so the artwork fills it exactly — no dead bands top and bottom. */
+@media (max-width: 768px) {
+  .heroSection {
+    min-height: 0;
+  }
+
+  .heroMedia {
+    flex: 0 0 auto;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+
+
+
+
+.heroContainerCentered {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.heroBoxCentered {
+  position: relative;
+  width: 100%;
+  max-width: 82rem;
+  padding: clamp(10px, 1.3vw, 20px);
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* 4 Corner Bracket lines */
+.cornerTL,
+.cornerTR,
+.cornerBL,
+.cornerBR {
+  position: absolute;
+  pointer-events: none;
+  width: 32px;
+  height: 32px;
+  border-color: var(--bmg-yellow);
+  border-style: solid;
+  transition: width 0.45s var(--bmg-ease), height 0.45s var(--bmg-ease),
+    border-color 0.45s var(--bmg-ease);
+}
+
+.cornerTL {
+  top: clamp(14px, 1.8vw, 28px);
+  left: clamp(14px, 1.8vw, 28px);
+  border-width: 2px 0 0 2px;
+}
+
+.cornerTR {
+  top: clamp(14px, 1.8vw, 28px);
+  right: clamp(14px, 1.8vw, 28px);
+  border-width: 2px 2px 0 0;
+}
+
+.cornerBL {
+  bottom: clamp(14px, 1.8vw, 28px);
+  left: clamp(14px, 1.8vw, 28px);
+  border-width: 0 0 2px 2px;
+}
+
+.cornerBR {
+  bottom: clamp(14px, 1.8vw, 28px);
+  right: clamp(14px, 1.8vw, 28px);
+  border-width: 0 2px 2px 0;
+}
+
+/* the brackets stay put — growing them over a slideshow reads as noise */
+.heroBoxCentered .cornerTL,
+.heroBoxCentered .cornerTR,
+.heroBoxCentered .cornerBL,
+.heroBoxCentered .cornerBR {
+  width: 34px;
+  height: 34px;
+}
+
+.heroTitleCentered {
+  margin: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.heroLogoImg {
+  width: 100%;
+  max-width: clamp(420px, 64vw, 900px);
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin-inline: auto;
+  filter: drop-shadow(0 12px 35px rgba(0, 0, 0, 0.9));
+  transition: transform 0.35s var(--bmg-ease);
+}
+
+.heroBoxCentered:hover .heroLogoImg {
+  transform: scale(1.02);
+}
+
+.heroTitleOneLine {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.6vw, 20px);
+}
+
+.heroTitleText {
+  white-space: nowrap;
+}
+
+.heroTitleAccent {
+  color: var(--bmg-yellow);
+}
+
+.heroTitleBulletWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: clamp(48px, 5.5vw, 80px);
+  height: clamp(48px, 5.5vw, 80px);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.bulletCanvasInline {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.heroLedeWhiteCentered {
+  margin: clamp(-20px, -6vw, -60px) auto 0;
+  position: relative;
+  z-index: 10;
+  max-width: 44rem;
+  font-family: var(--font-body);
+  font-size: clamp(14px, 1.2vw, 16px);
+  line-height: 1.55;
+  color: var(--bmg-ink) !important;
+  font-weight: 500;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+  text-align: center;
+}
+
+.ctasCentered {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(12px, 1.4vw, 18px);
+  position: relative;
+  z-index: 10;
+  width: 100%;
+}
+
+.tagsCentered {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px 28px;
+  margin-top: clamp(28px, 3vw, 44px);
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-body);
+  font-size: clamp(12.5px, 1vw, 14.5px);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--bmg-ink);
+}
+
+.btnBlackArrow {
+  width: 14px;
+  height: 14px;
+  color: #000000;
+  transition: transform 0.25s var(--bmg-ease);
+}
+
+.btnPrimary:hover .btnBlackArrow {
+  transform: translateX(4px);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: clamp(24px, 2.5vw, 36px);
+}
+
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 30px;
+  min-width: 178px;
+  background: var(--bmg-yellow);
+  /* a transparent border so this matches .btnGhost's 1px border exactly —
+     without it the ghost rendered 2px taller and 1px higher */
+  border: 1px solid transparent;
+  /* square box, not a pill */
+  border-radius: 0;
+  color: #101010;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(13px, 1vw, 15px);
+  letter-spacing: 0.08em;
+  transition: background-color 0.25s var(--bmg-ease),
+    transform 0.25s var(--bmg-ease);
+}
+
+.btnPrimary:hover {
+  background: var(--bmg-yellow-hi);
+  transform: translateY(-2px);
+}
+
+.btnBadge {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  background: #000;
+  color: var(--bmg-yellow);
+  transition: transform 0.3s var(--bmg-ease);
+}
+
+.btnPrimary:hover .btnBadge {
+  transform: translateX(3px);
+}
+
+.btnBadgeGlyph {
+  width: 9px;
+  height: 9px;
+}
+
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 30px;
+  min-width: 178px;
+  /* It now sits on the flat black CTA bar, not on photography, so a clean
+     outline is enough — the old dark tint + blur was solving the wrong problem. */
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  border-radius: 0;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(13px, 1vw, 15px);
+  letter-spacing: 0.08em;
+  transition: background-color 0.25s var(--bmg-ease),
+    border-color 0.25s var(--bmg-ease), color 0.25s var(--bmg-ease),
+    transform 0.25s var(--bmg-ease);
+}
+
+.btnGhost:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #101010;
+  transform: translateY(-2px);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 28px;
+  margin: clamp(24px, 2.5vw, 36px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  position: relative;
+  padding-left: 18px;
+  font-family: var(--font-ui);
+  text-transform: uppercase;
+  font-size: clamp(10px, 0.85vw, 12px);
+  letter-spacing: 0.055em;
+  color: rgba(0, 0, 0, 0.85);
+  font-weight: 600;
+}
+
+.tags li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  background: var(--bmg-yellow);
+}
+
+/* ---------------- 3. Categories Section ---------------- */
+.categoriesSection {
+  position: relative;
+  z-index: 5;
+  /* flat — the yellow radial blooms read as a cheap web gradient */
+  background: #ffffff;
+  border-top: 1px solid rgba(245, 200, 66, 0.16);
+  padding: clamp(60px, 8vw, 100px) var(--bmg-edge) clamp(40px, 5vw, 80px);
+}
+
+/* a faint engineering grid, faded out at the edges — gives the empty space
+   around the wheel some structure instead of reading as a flat void */
+.categoriesSection::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(
+      rgba(0, 0, 0, 0.03) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+  background-size: 68px 68px;
+  -webkit-mask-image: radial-gradient(
+    72% 62% at 50% 42%,
+    #000 26%,
+    transparent 80%
+  );
+  mask-image: radial-gradient(72% 62% at 50% 42%, #000 26%, transparent 80%);
+}
+
+.categoriesHeader {
+  text-align: center;
+  max-width: 44rem;
+  margin-inline: auto;
+  margin-bottom: clamp(30px, 4vw, 50px);
+}
+
+.eyebrowCenter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(10px, 0.84vw, 12px);
+  letter-spacing: 0.055em;
+  color: var(--bmg-yellow);
+}
+
+.categoriesTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(36px, 5.5vw, 72px);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  color: var(--bmg-ink);
+}
+
+.categoriesSubtitle {
+  margin: 14px 0 0;
+  font-family: var(--font-body);
+  font-size: clamp(14px, 1.1vw, 17px);
+  line-height: 1.5;
+  color: var(--bmg-gray);
+}
+
+/* ---------------- stage ---------------- */
+.stage {
+  position: relative;
+  width: min(100%, 68vh, 760px);
+  aspect-ratio: 1 / 1;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.stageGlow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side at 50% 50%,
+    rgba(245, 200, 66, 0.32),
+    rgba(245, 200, 66, 0.11) 46%,
+    transparent 74%
+  );
+}
+
+.canvasWrap {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------------- the wheel ---------------- */
+.wheel {
+  position: absolute;
+  inset: 0;
+}
+
+.rotor {
+  position: absolute;
+  inset: 0;
+}
+
+.wheelSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wedge {
+  fill: rgba(0, 0, 0, 0.075);
+  stroke: rgba(0, 0, 0, 0.16);
+  stroke-width: 0.35;
+}
+
+.wedgeAlt {
+  fill: rgba(0, 0, 0, 0.12);
+  stroke: rgba(0, 0, 0, 0.16);
+  stroke-width: 0.35;
+}
+
+.wedgeOn {
+  fill: rgba(245, 200, 66, 0.2);
+  stroke: rgba(245, 200, 66, 0.7);
+  stroke-width: 0.45;
+}
+
+.activeArc {
+  fill: none;
+  stroke: var(--bmg-yellow);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+}
+
+.rim {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.32);
+  stroke-width: 0.5;
+}
+
+.hubRing {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.18);
+  stroke-width: 0.4;
+}
+
+.segLayer {
+  position: absolute;
+  inset: 0;
+}
+
+.seg {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 19%;
+  height: 16%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, 0.7cqw, 7px);
+  text-align: center;
+  transition: color 0.25s var(--bmg-ease);
+  color: var(--bmg-ink);
+}
+
+.segIcon {
+  display: block;
+  width: 70%;
+}
+
+.segIcon > svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.segLabel {
+  display: block;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: clamp(9px, 1.85cqw, 12.5px);
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--bmg-gray);
+  transition: color 0.25s var(--bmg-ease);
+}
+
+.seg:hover .segLabel,
+.seg:focus-visible .segLabel,
+.segOn .segLabel {
+  color: var(--bmg-ink);
+}
+
+.segOn .segIcon {
+  color: var(--bmg-yellow);
+}
+
+/* Segment thumbnail for realistic product images */
+.segThumb {
+  position: relative;
+  display: block;
+  width: clamp(30px, 7cqw, 48px);
+  height: clamp(30px, 7cqw, 48px);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.segImg {
+  object-fit: cover;
+  object-position: center;
+  filter: brightness(0.75) saturate(0.85);
+  transition: filter 0.25s ease, transform 0.3s ease;
+}
+
+.seg:hover .segThumb,
+.segOn .segThumb {
+  border-color: var(--bmg-yellow);
+  box-shadow: 0 0 10px rgba(245, 200, 66, 0.4);
+}
+
+.seg:hover .segImg,
+.segOn .segImg {
+  filter: brightness(1) saturate(1.1);
+  transform: scale(1.08);
+}
+
+/* ---------------- hub readout (Center of wheel without bullet) ---------------- */
+.hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 49%;
+  height: 49%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    rgba(22, 24, 30, 0.98) 0%,
+    rgba(8, 8, 10, 0.96) 65%,
+    rgba(2, 2, 2, 0.99) 100%
+  );
+  border: 1px solid rgba(245, 200, 66, 0.3);
+  box-shadow: 0 0 45px rgba(0, 0, 0, 0.92), inset 0 0 30px rgba(245, 200, 66, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2cqw, 20px);
+  text-align: center;
+  pointer-events: auto;
+  z-index: 10;
+  overflow: hidden;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hub:hover {
+  border-color: rgba(245, 200, 66, 0.65);
+  box-shadow: 0 0 50px rgba(245, 200, 66, 0.22), inset 0 0 35px rgba(245, 200, 66, 0.12);
+}
+
+.hubInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  gap: clamp(4px, 0.9cqw, 9px);
+}
+
+.hubIconBox {
+  width: clamp(38px, 9cqw, 64px);
+  height: clamp(30px, 7cqw, 46px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bmg-yellow);
+  filter: drop-shadow(0 0 12px rgba(245, 200, 66, 0.4));
+  transition: transform 0.3s ease;
+}
+
+.hubIconBox svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Hub realistic product image */
+.hubMediaBox {
+  flex-shrink: 0;
+}
+
+.hubImgWrap {
+  position: relative;
+  width: clamp(60px, 14cqw, 100px);
+  height: clamp(60px, 14cqw, 100px);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid rgba(245, 200, 66, 0.35);
+  box-shadow: 0 0 20px rgba(245, 200, 66, 0.2), 0 4px 16px rgba(0, 0, 0, 0.7);
+  transition: box-shadow 0.3s ease;
+}
+
+.hub:hover .hubImgWrap {
+  box-shadow: 0 0 28px rgba(245, 200, 66, 0.45), 0 4px 20px rgba(0, 0, 0, 0.8);
+}
+
+.hubImg {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.4s ease;
+}
+
+.hub:hover .hubImg {
+  transform: scale(1.06);
+}
+
+.hubCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: clamp(8.5px, 1.5cqw, 11px);
+  letter-spacing: 0.055em;
+  color: var(--bmg-yellow);
+  background: rgba(245, 200, 66, 0.08);
+  border: 1px solid rgba(245, 200, 66, 0.22);
+  padding: 1px 7px;
+  border-radius: 10px;
+}
+
+.hubCount i {
+  font-style: normal;
+  color: var(--bmg-gray-2);
+  padding-inline: 1px;
+}
+
+.hubName {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(12px, 2.7cqw, 20px);
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  color: var(--bmg-ink);
+  max-width: 90%;
+  transition: color 0.2s ease;
+}
+
+.hubBlurb {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(11px, 1.5cqw, 13px);
+  line-height: 1.4;
+  color: var(--bmg-ink-soft);
+  max-width: 86%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hubCta {
+  margin-top: clamp(2px, 0.5cqw, 6px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #f5c842;
+  color: #000000 !important;
+  font-family: var(--font-ui);
+  font-size: clamp(9.5px, 1.5cqw, 12px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  padding: clamp(5px, 0.9cqw, 8px) clamp(12px, 2cqw, 18px);
+  border-radius: 3px;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 15px rgba(245, 200, 66, 0.3);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hubCta:hover {
+  background: #ffe066;
+  transform: scale(1.05);
+  box-shadow: 0 6px 22px rgba(245, 200, 66, 0.5);
+}
+
+.hubCtaArrow {
+  width: 10px;
+  height: 10px;
+  transition: transform 0.2s ease;
+}
+
+.hubCta:hover .hubCtaArrow {
+  transform: translateX(3px);
+}
+
+/* ---------------- footer ---------------- */
+.bottom {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(14px, 1.4vw, 20px) var(--bmg-edge);
+  border-top: 1px solid rgba(245, 200, 66, 0.18);
+  background: #ffffff;
+  font-family: var(--font-ui);
+  text-transform: uppercase;
+  font-size: clamp(9.5px, 0.8vw, 11px);
+  letter-spacing: 0.055em;
+}
+
+.capLeft {
+  display: none;
+  color: var(--bmg-gray-2);
+}
+
+.capMid {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-inline: auto;
+  color: var(--bmg-gray);
+}
+
+.scrollDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--bmg-yellow);
+  animation: pulse 1.9s var(--bmg-ease) infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.capRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  transition: color 0.25s var(--bmg-ease), gap 0.25s var(--bmg-ease);
+}
+
+.capRight:hover {
+  color: var(--bmg-yellow);
+  gap: 11px;
+}
+
+.capRightGlyph {
+  width: 11px;
+  height: 11px;
+}
+
+/* ================================================================
+   Responsive
+================================================================ */
+
+@media (min-width: 1081px) {
+  .capLeft {
+    display: block;
+  }
+}
+
+@media (max-width: 960px) {
+  .navContactText {
+    display: none;
+  }
+  .navContactInfo {
+    margin-right: 0;
+    margin-left: auto;
+    gap: 12px;
+  }
+  
+  .nav {
+    display: none;
+  }
+
+  .menuBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .topCta {
+    display: none;
+  }
+
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(20px, 4vw, 32px);
+    background: rgba(252, 251, 248, 0.99);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    opacity: 0;
+    visibility: hidden;
+    overflow-y: auto;
+    transition: opacity 0.35s var(--bmg-ease), visibility 0s 0.35s;
+  }
+
+  .drawerOpen {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.35s var(--bmg-ease);
+  }
+
+  .drawerHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--bmg-line-soft);
+  }
+
+  .drawerCloseBtn {
+    font-size: 24px;
+    color: var(--bmg-ink);
+    padding: 8px;
+    line-height: 1;
+  }
+
+  .drawerSearch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-block: 24px 20px;
+  }
+
+  .drawerSearchInput {
+    width: 100%;
+    height: 44px;
+    padding-left: 40px;
+    padding-right: 16px;
+    background: rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--bmg-line);
+    border-radius: 10px;
+    color: var(--bmg-ink);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+  }
+
+  .drawerLinks {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .drawerLinks a {
+    padding-block: 16px;
+    border-bottom: 1px solid var(--bmg-line-soft);
+    font-family: var(--font-ui);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: clamp(28px, 6vw, 40px);
+    line-height: 1;
+    color: var(--bmg-ink);
+    transition: color 0.2s;
+  }
+
+  .drawerLinks a:active {
+    color: var(--bmg-yellow);
+  }
+
+  .drawerCta {
+    color: var(--bmg-yellow) !important;
+  }
+
+  .drawerContactInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--bmg-line-soft);
+  }
+
+  .drawerContactLink {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--bmg-gray);
+    font-family: var(--font-body), sans-serif;
+    font-size: 16px;
+    text-decoration: none;
+  }
+
+  .drawerActions {
+    display: flex;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 30px;
+  }
+
+  .drawerActionBtn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px;
+    background: rgba(0, 0, 0, 0.06);
+    border: 1px solid var(--bmg-line-soft);
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--bmg-ink);
+  }
+
+  .heroContainer {
+    flex-direction: column;
+    align-items: center;
+    transform: translateY(0);
+    gap: 30px;
+  }
+
+  .heroBulletStage {
+    width: clamp(200px, 60vw, 360px);
+  }
+}
+
+@media (max-width: 640px) {
+  .heroTitleText {
+    white-space: normal;
+    text-align: center;
+  }
+
+  .heroTitleOneLine {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .searchWrap {
+    display: none;
+  }
+
+  .topInner {
+    padding-block: 8px;
+    gap: 10px;
+  }
+
+  .whiteIconGroup {
+    gap: 2px;
+  }
+
+  .whiteIconLink {
+    width: 34px;
+    height: 34px;
+  }
+
+  .stage {
+    width: min(100%, 88vw, 54vh, 440px);
+  }
+
+  .hubBlurb {
+    display: none;
+  }
+
+  .capMid {
+    margin-inline: 0;
+  }
+
+  .capRight {
+    display: none;
+  }
+}
+
+/* ---------------- navbar brand mark (hero image as the logo) ---------------- */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.brandMark {
+  height: clamp(26px, 2.5vw, 38px);
+  width: auto;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 1px 3px rgba(28, 24, 12, 0.16));
+  transition: transform 0.3s var(--bmg-ease), filter 0.3s var(--bmg-ease);
+}
+
+.brand:hover .brandMark {
+  transform: scale(1.05);
+  filter: drop-shadow(0 0 14px rgba(245, 200, 66, 0.5));
+}
+
+/* ---------------- category accordion inside the mobile drawer ---------------- */
+.drawerCats {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--bmg-line-soft);
+}
+
+.drawerCatsHead {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: 0.055em;
+  color: var(--bmg-gray-2);
+}
+
+.drawerCat {
+  border-bottom: 1px solid var(--bmg-line-soft);
+}
+
+.drawerCat summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 15px;
+  letter-spacing: 0.035em;
+  color: var(--bmg-ink);
+}
+
+.drawerCat summary::-webkit-details-marker {
+  display: none;
+}
+
+.drawerCat summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--bmg-yellow);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.drawerCat[open] summary::after {
+  content: "–";
+}
+
+.drawerCatIcon {
+  width: 24px;
+  height: auto;
+  flex: 0 0 auto;
+}
+
+.drawerCatBody {
+  padding: 2px 0 16px 36px;
+}
+
+.drawerCatGroup {
+  margin-bottom: 14px;
+}
+
+.drawerCatHead {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 9.5px;
+  letter-spacing: 0.055em;
+  color: var(--bmg-gray-2);
+}
+
+.drawerCatBody ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drawerCatBody a {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: rgba(0, 0, 0, 0.8);
+}
+
+/* The header row runs out of room well before the nav collapses. The contact
+   block is the least important thing in it, so it goes first. */
+@media (max-width: 1320px) {
+  .navContactInfo {
+    display: none;
+  }
+}
+
+/* Two buttons need ~450px once "Training consultation" has its natural width,
+   so below that they wrapped into a ragged stack. Full width and stacked reads
+   deliberate instead. Threshold is 500 (not 560) because side-by-side still
+   fits above ~490.
+   NOTE: this block must stay LAST — it overrides .btnPrimary/.btnGhost, and a
+   media query does not win on specificity alone, only on source order. */
+@media (max-width: 500px) {
+  .heroCtas {
+    padding-block: 16px;
+  }
+
+  .ctasCentered {
+    flex-direction: column;
+    width: 100%;
+    max-width: 26rem;
+    gap: 10px;
+  }
+
+  .btnPrimary,
+  .btnGhost {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 20px;
+  }
+}

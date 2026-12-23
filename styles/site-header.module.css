@@ -1,0 +1,1869 @@
+
+
+/* ---------------------------------------------------------------- *
+ *  primary navigation (sticky)
+ * ---------------------------------------------------------------- */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: color-mix(in srgb, var(--bmg-white) 92%, transparent);
+  backdrop-filter: saturate(140%) blur(10px);
+  border-bottom: 1px solid var(--bmg-line-soft);
+}
+
+/* No backdrop-filter support: fall back to solid white so nothing smears. */
+@supports not (backdrop-filter: blur(4px)) {
+  .bar {
+    background: var(--bmg-white);
+  }
+}
+
+.barInner {
+  max-width: var(--bmg-maxw);
+  margin: 0 auto;
+  padding: 12px var(--bmg-edge);
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 40px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  /* the logo is a link: keep it at a real target height even when the
+     clamp() shrinks the mark on a small screen */
+  min-height: 44px;
+}
+
+.brandMark {
+  height: clamp(38px, 3.6vw, 50px);
+  width: auto;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 1.2vw, 18px);
+  margin-left: auto;
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 4px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -0.005em;
+  color: var(--bmg-ink);
+  white-space: nowrap;
+  transition: color var(--mo-fast) var(--bmg-ease);
+}
+
+/* the underline is drawn, not toggled — no layout movement on hover */
+.navLink::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 6px;
+  height: 2px;
+  background: var(--bmg-signal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--mo-fast) var(--bmg-ease);
+}
+
+.navLink:hover::after,
+.navLink:focus-visible::after,
+.navLink[aria-expanded="true"]::after {
+  transform: scaleX(1);
+}
+
+.navLink[aria-expanded="true"] .navCaret {
+  transform: rotate(-135deg) translateY(-1px);
+}
+
+/* ---- tools: search · cart · CTA ---- */
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 14px);
+  flex-shrink: 0;
+}
+
+.searchWrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  /* 44px tall: the brief's minimum touch target */
+  height: 44px;
+  padding: 0 14px;
+  min-width: clamp(150px, 16vw, 250px);
+  background: var(--bmg-surface-2);
+  /* inset shadow rather than a border: a border box would shrink the inner
+     field to 42px, leaving a 44px wrapper with a sub-minimum input in it */
+  box-shadow: inset 0 0 0 1px transparent;
+  border-radius: var(--bmg-radius);
+  transition: box-shadow var(--mo-fast) var(--bmg-ease),
+    background var(--mo-fast) var(--bmg-ease);
+}
+
+.searchWrap:focus-within {
+  background: var(--bmg-white);
+  box-shadow: inset 0 0 0 1px var(--bmg-line-lit);
+}
+
+.searchGlyph {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  color: var(--bmg-gray);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  /* fill the 44px wrapper so the whole field is clickable, not just the text
+     line — the input box itself was only ~19px tall */
+  height: 100%;
+  border: 0;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--bmg-ink);
+  outline: none;
+}
+
+.searchInput::placeholder {
+  color: var(--bmg-gray-2);
+}
+
+/* The one action in the bar, in the brand's own gold — the same #f8c000 the
+   hero button and the emblem use, so the header and the hero agree. Carbon on
+   this yellow is 11.3:1. */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 20px;
+  background: var(--bmg-signal-vivid);
+  color: var(--bmg-carbon);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  border-radius: var(--bmg-radius);
+  white-space: nowrap;
+  transition: background var(--mo-fast) var(--bmg-ease);
+}
+
+.cta:hover,
+.cta:focus-visible {
+  background: #ffd21f;
+}
+
+/* ---- hamburger ---- */
+
+.menuBtn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 0;
+  color: var(--bmg-carbon);
+  background: var(--bmg-signal-vivid);
+  border: none;
+  box-shadow: none;
+}
+
+.menuBtn span {
+  display: block;
+  width: 22px;
+  height: 2.5px;
+  background: var(--bmg-carbon);
+  margin: 2.5px 0;
+  border-radius: 1px;
+}
+
+/* Mobile: both WhatsApp and menu button yellow, square, on the right */
+@media (max-width: 860px) {
+  .menuBtn {
+    display: inline-grid;
+    flex: 0 0 44px;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 0;
+    background: var(--bmg-signal-vivid);
+    color: var(--bmg-carbon);
+  }
+
+  .socialBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--bmg-signal-vivid, #f5c842);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.socialBtn:hover,
+.socialBtn:focus-visible {
+  opacity: 0.8;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 760px) {
+  .socialBtn {
+    display: none;
+  }
+}
+
+.waBtn {
+    flex: 0 0 44px;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 0;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .waBtn .waLabel {
+    display: none;
+  }
+
+  .waBtn .waGlyph {
+    width: 22px;
+    height: 22px;
+  }
+
+  .tools {
+    gap: 2px;
+    margin-left: auto;
+  }
+}
+
+/* ---------------------------------------------------------------- *
+ *  the Shop panel — carbon, the way a real catalogue menu reads
+ * ---------------------------------------------------------------- */
+
+.megaWrap {
+  position: relative;
+}
+
+/* ---------------------------------------------------------------- *
+ *  mobile drawer
+ * ---------------------------------------------------------------- */
+
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--bmg-white);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: opacity var(--mo-base) var(--bmg-ease),
+    transform var(--mo-base) var(--bmg-ease), visibility 0s linear var(--mo-base);
+}
+
+.drawerOpen {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+
+.drawerInner {
+  padding: 18px var(--bmg-edge) 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.drawerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawerClose {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--bmg-ink);
+}
+
+.drawerNav {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(16, 16, 16, 0.12);
+}
+
+.drawerNavLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* 56px rows — comfortably past the 44px minimum */
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(16, 16, 16, 0.12);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+}
+
+.drawerCats {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawerCat {
+  border-bottom: 1px solid rgba(16, 16, 16, 0.12);
+}
+
+.drawerCat summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.drawerCat summary::-webkit-details-marker {
+  display: none;
+}
+
+.drawerCat summary::after {
+  content: "+";
+  font-size: 18px;
+  color: var(--bmg-gray);
+}
+
+.drawerCat[open] summary::after {
+  content: "–";
+}
+
+.drawerCatBody {
+  padding: 6px 0 16px 14px;
+  border-left: 2px solid var(--bmg-signal);
+  margin-left: 8px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.drawerGroupList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.drawerGroupList li {
+  border-bottom: 1px solid rgba(16, 16, 16, 0.06);
+}
+
+.drawerGroupList li:last-child {
+  border-bottom: none;
+}
+
+.drawerGroupList a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 6px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--bmg-ink);
+}
+
+.drawerContact {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.drawerContact a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* 44px minimum, like every other row in the drawer */
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--bmg-ink-soft);
+}
+
+/* the logo is a link too — give it a real target height in the drawer */
+.drawerHead .brand {
+  min-height: 44px;
+  align-items: center;
+}
+
+/* ---------------------------------------------------------------- *
+ *  responsive
+ * ---------------------------------------------------------------- */
+
+/* the stacked contact block needs ~190px the nav cannot spare below this */
+@media (max-width: 1320px) {
+  .searchWrap {
+    min-width: 150px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .nav {
+    display: none;
+  }
+  .menuBtn {
+    display: grid;
+  }
+}
+
+@media (max-width: 860px) {
+  .searchWrap,
+  .cta {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+}
+
+@media (max-width: 560px) {
+}
+
+/* It is the first thing to go when the bar gets tight — the phone number and
+   the address matter more, and the same promise is worded in full in the
+   drawer and on /training. */
+@media (max-width: 1180px) {
+}
+
+/* ==================================================================
+   Mobile drawer — built for thumbs.
+
+   Every row is at least 48px, the call action is the first thing in the
+   drawer and full width, and the bottom carries the iOS safe-area inset so
+   the last row is never trapped under the home indicator.
+   ================================================================== */
+
+.drawerCall {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 56px;
+  padding: 0 18px;
+  background: var(--bmg-signal-vivid);
+  color: var(--bmg-carbon);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 16px;
+  border-radius: var(--bmg-radius);
+}
+
+.drawerCallLabel {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.66;
+}
+
+.drawerCallGlyph {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.drawerCallNumber {
+  display: block;
+  font-size: 17px;
+  letter-spacing: 0.01em;
+}
+
+.drawerTrust {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--bmg-gray);
+}
+
+.drawerTrustDot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--bmg-signal-vivid);
+}
+
+@media (max-width: 860px) {
+  /* 48px rows: a 44px target is the floor, not the goal, when the whole
+     interface is a thumb. */
+  .drawerNavLink {
+    min-height: 52px;
+    font-size: 16px;
+  }
+
+  .drawerCat > summary {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+  }
+
+  .drawerGroupList a {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+  }
+
+  .drawerContact a {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+  }
+
+  .drawerInner {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: contain;
+  }
+
+  /* iOS Safari zooms the page when a focused input is under 16px, which on a
+     search field is genuinely disorienting. 16px is the floor. */
+  .searchInput {
+    font-size: 16px;
+    height: 48px;
+  }
+
+  .searchWrap {
+    min-height: 48px;
+    border-radius: var(--bmg-radius);
+  }
+}
+
+/* ==================================================================
+   Black accents in the white bar.
+
+   A carbon rule across the top of the bar and the Shop trigger as a carbon
+   pill — two pieces of black that frame the white instead of adding another
+   bar. The gold then reads as the accent it is meant to be: the caret, the
+   rule under the bar, and the one action button.
+   ================================================================== */
+
+.bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background: var(--bmg-carbon);
+}
+
+/* the panel is not a touch target on small screens — the drawer is */
+@media (max-width: 1024px) {
+}
+
+/* ==================================================================
+   The black bar.
+
+   One carbon block, two rows. Every piece of type is white and heavy enough to
+   read against it; the only colour is the gold, spent on the catalogue marks,
+   the hover state and the one action button.
+   ================================================================== */
+
+.bar {
+  background: var(--bmg-carbon);
+  border-bottom: 0;
+}
+
+/* no rule across the top of the bar — the black meets the page cleanly */
+.bar::before {
+  display: none;
+}
+
+.barInner {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.brandMark {
+  /* the emblem is silver and gold, so it already carries its own contrast on
+     carbon — no plate needed */
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.6));
+}
+
+.navLink {
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.005em;
+}
+
+.navLink:hover,
+.navLink:focus-visible {
+  color: var(--bmg-signal-vivid);
+}
+
+.navLink::after {
+  background: var(--bmg-signal-vivid);
+}
+
+.searchWrap {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.searchWrap:focus-within {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--bmg-signal-vivid);
+}
+
+.searchInput {
+  color: #fff;
+}
+
+.searchInput::placeholder {
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.searchGlyph {
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.iconGlyph {
+  width: 22px;
+  height: 22px;
+}
+
+@media (max-width: 1024px) {
+}
+
+@media (max-width: 560px) {
+  .barInner {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
+
+/* ==================================================================
+   Smaller bar, softer corners.
+
+   The square 2px radius is right for the editorial body of the site, but a
+   navigation is a set of controls and reads better with a little give. 9–10px
+   on a 44–52px object is the middle: clearly rounded, still nowhere near a
+   pill. Applied to the strip entries, the trigger, the icon buttons, the
+   search field and the Store button so the whole bar agrees.
+   ================================================================== */
+
+.barInner {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.brandMark {
+  height: clamp(34px, 3vw, 46px);
+}
+
+.navLink {
+  padding: 10px 4px;
+  font-size: 13.5px;
+}
+
+.searchWrap {
+  border-radius: 9px;
+}
+
+.cta {
+  border-radius: 9px;
+  height: 42px;
+  font-size: 13.5px;
+}
+
+@media (max-width: 1024px) {
+}
+
+@media (max-width: 560px) {
+  .barInner {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .brandMark {
+    height: 36px;
+  }
+}
+
+/* ==================================================================
+   Smaller bar, one gold Shop Store, dropdowns on the marks.
+   ================================================================== */
+
+.barInner {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  gap: clamp(10px, 1.6vw, 28px);
+}
+
+.brandMark {
+  height: clamp(30px, 2.5vw, 42px);
+}
+
+.navLink {
+  font-size: 13px;
+  padding: 9px 3px;
+}
+
+/* the gold button now opens the panel, so it carries a caret */
+.cta {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 13px;
+  gap: 10px;
+}
+
+.cta[aria-expanded="true"] .ctaCaret,
+.ctaCaretBtn[aria-expanded="true"] .ctaCaret {
+  transform: rotate(-135deg) translateY(-1px);
+}
+
+/* ---------------- narrow ----------------
+   The bar has to hold a logo, the icons and the gold button on a 390px screen.
+   The two optional marks step aside — both are in the drawer, one tap away. */
+
+@media (max-width: 1024px) {
+}
+
+@media (max-width: 560px) {
+  .barInner {
+    padding-top: 7px;
+    padding-bottom: 7px;
+    gap: 8px;
+  }
+
+  .brandMark {
+    height: 34px;
+  }
+
+  .iconGlyph {
+    width: 20px;
+    height: 20px;
+  }
+
+  .cta {
+    height: 38px;
+    padding: 0 13px;
+    font-size: 12px;
+    gap: 8px;
+  }
+
+  /* the gold button takes the remaining space instead of shrinking the icons */
+  .tools {
+    gap: 2px;
+  }
+
+}
+
+/* ==================================================================
+   The gold button is the ONLY Shop Store, so it must survive the small
+   breakpoints — the earlier rule that hid .cta at 860px predated it and would
+   have left a phone with no way into the shop.
+   ================================================================== */
+@media (max-width: 860px) {
+  .cta {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 560px) {
+
+  .tools {
+    width: 100%;
+  }
+
+  .cta {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+  }
+}
+
+/* ==================================================================
+   MOBILE — phones and small tablets.
+
+   Written as one block at the end of the sheet on purpose. The header
+   carries a long chain of earlier overrides (the bar was built desktop-first
+   and narrowed in stages), and by the end of it the category strip had
+   reached 32px tall and the Shop Store button 38px — both under the 44px a
+   thumb needs, and both the direct result of values being shaved three or
+   four times over. Rather than untangle that cascade, this block states the
+   mobile targets once, in one place, and wins by source order.
+
+   Every number here is a floor, not a preference:
+     · 44px of height on anything you can press
+     · 11px floor on type, so the mono micro-labels stay legible
+     · nothing wider than the screen
+   ================================================================== */
+
+@media (max-width: 860px) {
+  /* --- row one ------------------------------------------------------ */
+
+  /*
+   * THIS is what was making every page on the site scroll sideways.
+   *
+   * `.tools` is `flex-shrink: 0` and holds the search field — whose own
+   * min-width is 150px — plus the icon row, the CTA and the menu button. On a
+   * 390px screen that is roughly 440px of content in a 390px box, so the bar
+   * ran 47px past the viewport and dragged the whole document with it: every
+   * page reported `overflowX: 47`, and anything positioned from the right
+   * (the floating button included) was pushed off screen with it.
+   *
+   * The fix is to not put all of it in the bar. The drawer already carries a
+   * full-width search field, so on a phone the one in the bar stands down and
+   * what is left actually fits.
+   */
+  .searchWrap {
+    display: none;
+  }
+
+  .barInner {
+    gap: 8px;
+    padding-left: max(var(--bmg-edge), env(safe-area-inset-left));
+    padding-right: max(var(--bmg-edge), env(safe-area-inset-right));
+  }
+
+  /* Everything in the bar may give ground; nothing may push the page. */
+  .barInner,
+  .brand,
+  .tools {
+    min-width: 0;
+  }
+
+  .tools {
+    flex-shrink: 1;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .brandMark {
+    height: 28px;
+    max-width: 108px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* The gold Shop Store button is the primary action in the bar. */
+  .cta {
+    height: 44px;
+    padding: 0 14px;
+    font-size: 13px;
+    border-radius: 9px;
+    gap: 7px;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  /* The wordmark still has to read, without eating the whole bar. */
+  .brandMark {
+    height: 30px;
+    width: auto;
+  }
+}
+
+@media (max-width: 560px) {
+
+  .cta {
+    height: 44px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+}
+
+/* ==================================================================
+   The drawer — the real navigation on a phone.
+
+   It carries the whole menu, so its rows are the most important targets on
+   the site. Everything in it is a full-width 48px row.
+   ================================================================== */
+
+@media (max-width: 860px) {
+  .drawerNavLink,
+  .drawerCat,
+  .drawerRailItem,
+  .drawerContact {
+    min-height: 48px;
+  }
+
+  .drawerGroupList a,
+  .drawerGroupList button {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .drawerClose {
+    min-width: 48px;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Search inside the drawer: 16px so iOS does not zoom the page on focus. */
+  .searchInput,
+  .drawerInner input {
+    font-size: 16px;
+    min-height: 46px;
+  }
+}
+
+/* ==================================================================
+   Safe areas.
+
+   On a notched phone in landscape the bar runs under the housing, which
+   clips the edge items.
+   ================================================================== */
+@supports (padding: max(0px)) {
+  .barInner,
+  .stripInner {
+    padding-left: max(var(--bmg-edge), env(safe-area-inset-left));
+    padding-right: max(var(--bmg-edge), env(safe-area-inset-right));
+  }
+}
+
+/* ==== MICRO-LABEL FLOOR (mobile) ====
+   These labels are set at 10.5px and below — the "sparingly used" mono
+   micro-labels. That reads as texture on a phone rather than as words, so
+   the whole set steps up together on small screens. Desktop is untouched. */
+@media (max-width: 860px) {
+  .drawerCallLabel {
+    font-size: 11.5px;
+  }
+}
+
+/* ==================================================================
+   MOBILE NAVIGATION FIXES (added with the touch-navigation rebuild)
+
+   Context: the mega panel and the strip's subcategory panel are both
+   desktop-only surfaces (`display: none` below 1024px). The controls that
+   opened them used to be visible on a phone, so tapping them did nothing.
+   Everything below either splits a control, hides a control that opens
+   nothing, or adds the one thing phones were missing — search.
+   ================================================================== */
+
+/* ---- the search button (phones) ---- */
+
+.searchBtn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 0;
+  background: none;
+  border-radius: var(--bmg-radius);
+  color: var(--bmg-ink);
+  cursor: pointer;
+}
+
+.searchBtn:focus-visible {
+  outline: 2px solid var(--bmg-carbon);
+  outline-offset: 2px;
+}
+
+@media (max-width: 860px) {
+  .searchBtn {
+    display: inline-grid;
+  }
+}
+
+.shopWrap .cta {
+  border-radius: var(--bmg-radius) 0 0 var(--bmg-radius);
+  text-decoration: none;
+}
+
+/* ---- hide the desktop-only disclosures where their panels are hidden ----
+   A control that opens nothing is worse than no control: it reads as broken,
+   which is exactly what the gold Shop Store button did on a phone. */
+
+@media (max-width: 1024px) {
+
+  .catPanel {
+    display: none;
+  }
+}
+
+/* ---- the search sheet ---- */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow-y: auto;
+  background: var(--bmg-page);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: opacity var(--mo-fast) var(--bmg-ease),
+    transform var(--mo-fast) var(--bmg-ease),
+    visibility 0s linear var(--mo-fast);
+}
+
+.sheetOpen {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition: opacity var(--mo-fast) var(--bmg-ease),
+    transform var(--mo-fast) var(--bmg-ease), visibility 0s;
+}
+
+.sheetInner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) var(--bmg-edge)
+    calc(40px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.sheetTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sheetForm {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--bmg-btn-edge);
+  border-radius: 2px;
+  background: var(--bmg-surface);
+}
+
+.sheetGlyph {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--bmg-gray);
+}
+
+.sheetInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 52px;
+  border: 0;
+  background: none;
+  font-family: var(--font-body);
+  /* 16px minimum — iOS zooms the page on focus below this */
+  font-size: 17px;
+  color: var(--bmg-ink);
+}
+
+.sheetInput:focus-visible {
+  outline: none;
+}
+
+.sheetGo {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--bmg-carbon);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sheetClose {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--bmg-btn-edge);
+  border-radius: 2px;
+  background: var(--bmg-surface);
+  color: var(--bmg-ink);
+  cursor: pointer;
+}
+
+.sheetClose:focus-visible,
+.sheetGo:focus-visible {
+  outline: 2px solid var(--bmg-carbon);
+  outline-offset: 2px;
+}
+
+.sheetLabel {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bmg-gray);
+}
+
+.sheetCats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.sheetCat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 54px;
+  padding: 0 14px;
+  border: 1px solid var(--bmg-line);
+  border-radius: 2px;
+  background: var(--bmg-surface);
+  color: var(--bmg-ink);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14.5px;
+  transition: background var(--mo-fast) var(--bmg-ease),
+    border-color var(--mo-fast) var(--bmg-ease),
+    color var(--mo-fast) var(--bmg-ease);
+}
+
+.sheetCat:hover,
+.sheetCat:focus-visible {
+  border-color: var(--bmg-carbon);
+  background: var(--bmg-carbon);
+  color: #fff;
+}
+
+.sheetCat:focus-visible {
+  outline: 2px solid var(--bmg-carbon);
+  outline-offset: 2px;
+}
+
+/* ---- drawer category rows: a link, and a separate disclosure ---- */
+
+.drawerLabel {
+  margin: 14px 0 -4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bmg-yellow-deep);
+}
+
+.drawerCatRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drawerCatLink {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--bmg-ink);
+  text-decoration: none;
+}
+
+.drawerCatToggle {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(16, 16, 16, 0.16);
+  border-radius: 8px;
+  background: rgba(16, 16, 16, 0.04);
+  color: var(--bmg-ink);
+  cursor: pointer;
+  transition: all var(--mo-fast) var(--bmg-ease);
+}
+
+.drawerCatToggle:hover {
+  background: rgba(16, 16, 16, 0.08);
+  border-color: rgba(16, 16, 16, 0.3);
+}
+
+.drawerCatToggle[aria-expanded="true"] {
+  background: var(--bmg-signal);
+  border-color: var(--bmg-signal);
+  color: var(--bmg-carbon);
+}
+
+.drawerCatToggle:focus-visible {
+  outline: 2px solid var(--bmg-carbon);
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
+.drawerChev {
+  width: 10px;
+  height: 10px;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform var(--mo-fast) var(--bmg-ease);
+}
+
+.drawerChevOn {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+/* the drawer's last row must never sit under the home indicator */
+.drawerInner {
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+/* the hamburger was measured at 38px wide on a 320px screen */
+.menuBtn {
+  flex: 0 0 44px;
+  min-width: 44px;
+}
+
+/* ---- the narrowest phones ----
+   With the search button added, the row measured 8px over at 360px and 49px
+   over at 320px. The bell is the one control here that is not part of the
+   shopping path — it points at new arrivals, which the strip and the drawer
+   both reach — so it steps aside first. */
+@media (max-width: 430px) {
+
+  .tools {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 360px) {
+  /*
+   * 320px measured 24px over: `.tools` is `flex-shrink: 0`, so instead of
+   * shrinking it simply pushed the menu button past the right edge. The row
+   * has to give somewhere, and everything in it earns its place, so this
+   * narrows the frame rather than dropping a control — 12px gutters, a
+   * smaller logo and tighter gaps recover ~26px without losing a destination.
+   */
+  .barInner {
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 8px;
+  }
+
+  .brandMark {
+    height: 30px;
+  }
+
+  .cta {
+    padding: 0 13px;
+    font-size: 13px;
+  }
+
+  .tools {
+    gap: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheetOpen,
+  .sheetCat,
+  .ctaCaretBtn,
+  .drawerChev {
+    transition: none;
+  }
+}
+
+a.megaColHead:hover,
+a.megaColHead:focus-visible {
+  color: var(--bmg-signal-vivid);
+}
+
+a.megaColHead:focus-visible {
+  outline: 2px solid var(--bmg-signal-vivid);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   ONE BLACK BAR — categories with their own panels
+   ----------------------------------------------------------------------------
+   Replaces the two-storey header (a bar plus a black category strip) and the
+   single mega panel that listed the whole catalogue at once.
+
+   The mega panel had grown to five columns and sixty-odd links, which is what
+   "cluttered" means: a menu that shows everything shows nothing. Each category
+   now owns a panel holding only its own subtree, so the Shooting panel is
+   about Shooting.
+
+   Everything below is opacity/transform only — no filter, no clip-path, no
+   layout property in a transition.
+   ========================================================================== */
+
+/* The bar is the marks' own black, so the artwork blends into it instead of
+   sitting on it as a slightly-different rectangle. */
+.bar {
+  background: var(--bmg-mark);
+  border-bottom: 1px solid var(--bmg-carbon-line);
+}
+
+/* ------------------------------- the shop nav ------------------------------ */
+
+.catNav {
+  display: flex;
+  align-items: stretch;
+  margin-left: clamp(6px, 1.4vw, 26px);
+}
+
+.catItem {
+  display: flex;
+  align-items: stretch;
+  position: relative;
+}
+
+.catLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px 0 clamp(8px, 0.9vw, 14px);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(13px, 1.02vw, 14.5px);
+  letter-spacing: 0.005em;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--mo-fast) var(--bmg-ease);
+}
+
+.catLink:hover,
+.catLink:focus-visible,
+.catLinkOn {
+  color: var(--bmg-signal-vivid);
+}
+
+.catLink:focus-visible {
+  outline: 2px solid var(--bmg-signal-vivid);
+  outline-offset: -2px;
+  border-radius: var(--bmg-radius);
+}
+
+/* a small disclosure beside each category — its own control, never merged
+   into the link, because one control cannot both navigate and toggle */
+.catCaretBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.catCaret {
+  width: 6px;
+  height: 6px;
+  border-right: 1.8px solid rgba(255, 255, 255, 0.55);
+  border-bottom: 1.8px solid rgba(255, 255, 255, 0.55);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--mo-fast) var(--bmg-ease),
+    border-color var(--mo-fast) var(--bmg-ease);
+}
+
+.catCaretBtn[aria-expanded="true"] .catCaret {
+  transform: translateY(1px) rotate(225deg);
+  border-color: var(--bmg-signal-vivid);
+}
+
+.catCaretBtn:hover .catCaret,
+.catCaretBtn:focus-visible .catCaret {
+  border-color: var(--bmg-signal-vivid);
+}
+
+.catCaretBtn:focus-visible {
+  outline: 2px solid var(--bmg-signal-vivid);
+  outline-offset: -2px;
+  border-radius: var(--bmg-radius);
+}
+
+/* -------------------------------- the panel -------------------------------- */
+
+.catPanel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 55;
+  background: #000000;
+  border-top: 1px solid var(--bmg-signal-vivid);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65);
+  /* movement and fade only, so the panel never reflows the page */
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity var(--mo-base) var(--bmg-ease),
+    transform var(--mo-base) var(--bmg-ease), visibility 0s linear var(--mo-base);
+}
+
+.catPanelOpen {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  visibility: visible;
+  transition: opacity var(--mo-base) var(--bmg-ease),
+    transform var(--mo-base) var(--bmg-ease), visibility 0s;
+}
+
+.catPanelInner {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* ================== Top Section: Crisp Black (#000000) ================== */
+.catPanelTopSection {
+  background: #000000;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.catPanelTopInner {
+  max-width: var(--bmg-maxw);
+  margin: 0 auto;
+  padding: clamp(16px, 1.8vw, 22px) var(--bmg-edge);
+}
+
+/* the category's own mark, its name and the one way to see everything in it */
+.catPanelTop {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 24px);
+}
+
+.catPanelMark {
+  width: clamp(52px, 4.6vw, 70px);
+  height: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.catPanelCopy {
+  min-width: 0;
+}
+
+.catPanelTitle {
+  margin: 0 0 3px;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(20px, 1.9vw, 26px);
+  line-height: 1.1;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.catPanelBlurb {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.catPanelAll {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #000000;
+  background: var(--bmg-signal-vivid);
+  border: 1px solid #000000;
+  border-radius: 0;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--mo-fast) var(--bmg-ease),
+    transform var(--mo-fast) var(--bmg-ease);
+}
+
+.catPanelAll:hover,
+.catPanelAll:focus-visible {
+  background: var(--bmg-yellow-hi);
+  transform: translateY(-1px);
+}
+
+.catPanelAll:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ================== Products Section: Darker Deep Carbon (#090909) ================== */
+.catPanelBottomSection {
+  background: #090909;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.catPanelBottomInner {
+  max-width: var(--bmg-maxw);
+  margin: 0 auto;
+  padding: clamp(18px, 2.2vw, 28px) var(--bmg-edge) clamp(22px, 2.6vw, 34px);
+}
+
+/* ==========================================================================
+   The category panel — structured 4-column organized compartment cards.
+   ========================================================================== */
+
+.catPanelGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
+  align-items: stretch;
+}
+
+/* Compartment container for each department column */
+.catPanelCol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 2.5px solid var(--bmg-signal-vivid);
+  padding: 14px 15px 18px;
+  border-radius: 0;
+  transition: border-color var(--mo-fast) var(--bmg-ease),
+    background var(--mo-fast) var(--bmg-ease);
+}
+
+.catPanelCol:hover {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(245, 200, 66, 0.35);
+}
+
+/* Column label — Air Guns, Ammo, Gun Accessories, Shooting Accessories */
+.catPanelColHead {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bmg-signal-vivid);
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.catPanelGroup,
+.catPanelSubGroup {
+  min-width: 0;
+}
+
+/* LEVEL 1 — "Air Rifles", "Air Pistols", "CO₂", "Spare Parts" */
+.catPanelGroupHead {
+  display: block;
+  margin: 8px 0 5px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13.5px;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  text-decoration: none;
+  transition: color var(--mo-fast) var(--bmg-ease);
+}
+
+/* LEVEL 2 — "Rifle Sights", "Pistol Accessories" */
+.catPanelSubHead {
+  display: block;
+  margin: 6px 0 3px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+  color: #dedbd4;
+  text-decoration: none;
+  transition: color var(--mo-fast) var(--bmg-ease);
+}
+
+.catPanelGroupHead:hover,
+.catPanelGroupHead:focus-visible,
+.catPanelSubHead:hover,
+.catPanelSubHead:focus-visible {
+  color: var(--bmg-signal-vivid);
+}
+
+.catPanelGroupHead:focus-visible,
+.catPanelSubHead:focus-visible,
+.catPanelLeaf:focus-visible {
+  outline: 2px solid var(--bmg-signal-vivid);
+  outline-offset: 2px;
+}
+
+/* Standalone category links without children at depth 0 */
+.catPanelCol > .catPanelGroup > .catPanelLeaf {
+  display: block;
+  padding: 6px 10px;
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0;
+  transition: color var(--mo-fast) var(--bmg-ease),
+    background var(--mo-fast) var(--bmg-ease),
+    border-color var(--mo-fast) var(--bmg-ease);
+}
+
+.catPanelCol > .catPanelGroup > .catPanelLeaf:hover,
+.catPanelCol > .catPanelGroup > .catPanelLeaf:focus-visible {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(245, 200, 66, 0.35);
+}
+
+/* Category links nested inside a list (depth > 0) */
+.catPanelList .catPanelLeaf {
+  display: block;
+  padding: 3.5px 6px 3.5px 10px;
+  margin: 1px 0;
+  border: 0;
+  border-left: 2px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 400;
+  color: rgba(244, 242, 238, 0.72);
+  text-decoration: none;
+  transition: color var(--mo-fast) var(--bmg-ease),
+    border-color var(--mo-fast) var(--bmg-ease),
+    background var(--mo-fast) var(--bmg-ease),
+    transform var(--mo-fast) var(--bmg-ease);
+}
+
+.catPanelList .catPanelLeaf:hover,
+.catPanelList .catPanelLeaf:focus-visible {
+  color: #ffffff;
+  border-left-color: var(--bmg-signal-vivid);
+  background: rgba(245, 200, 66, 0.08);
+  transform: translateX(3px);
+}
+
+.catPanelNote {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.catPanelList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Child item links under groups */
+.catPanelList a {
+  display: block;
+  padding: 4px 6px 4px 10px;
+  margin: 1px 0;
+  border-left: 2px solid rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+  line-height: 1.35;
+  color: rgba(244, 242, 238, 0.72);
+  text-decoration: none;
+  transition: color var(--mo-fast) var(--bmg-ease),
+    border-color var(--mo-fast) var(--bmg-ease),
+    background var(--mo-fast) var(--bmg-ease),
+    transform var(--mo-fast) var(--bmg-ease);
+}
+
+.catPanelList a:hover,
+.catPanelList a:focus-visible {
+  color: #ffffff;
+  border-left-color: var(--bmg-signal-vivid);
+  background: rgba(245, 200, 66, 0.08);
+  transform: translateX(3px);
+}
+
+.catPanelList a:focus-visible {
+  outline: 2px solid var(--bmg-signal-vivid);
+  outline-offset: 1px;
+}
+
+/* Nested sub-group list items */
+.catPanelSubGroup .catPanelList a {
+  padding-left: 14px;
+}
+
+/* two columns on a tablet so the panel never crushes into one narrow strip */
+/* Below this the bar cannot hold five categories, three links, a search field
+   and an action, so the categories move to the drawer — which carries the same
+   tree with real disclosures. */
+@media (max-width: 1100px) {
+  .catNav {
+    display: none;
+  }
+  .catPanelGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .catPanelGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catPanelLeaf,
+  .catPanelGroupHead,
+  .catPanelSubHead,
+  .catPanelList a {
+    transition: none;
+  }
+}
+
+/* -------------------------------- the action -------------------------------
+   Put back verbatim after the panel rewrite — the WhatsApp button is the one
+   action in the bar and its responsive rule hides only the LABEL, never the
+   control. */
+
+.socialBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--bmg-signal-vivid, #f5c842);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.socialBtn:hover,
+.socialBtn:focus-visible {
+  opacity: 0.8;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 760px) {
+  .socialBtn {
+    display: none;
+  }
+}
+
+.waBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 clamp(13px, 1.2vw, 18px);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--bmg-carbon);
+  background: var(--bmg-signal-vivid);
+  border-radius: var(--bmg-radius);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--mo-fast) var(--bmg-ease);
+}
+
+.waBtn:hover,
+.waBtn:focus-visible {
+  background: var(--bmg-yellow-hi);
+}
+
+.waBtn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.waGlyph {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* the categories need the room more than the label does on a narrow desktop */
+@media (max-width: 1280px) {
+  .waLabel {
+    display: none;
+  }
+  .socialBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--bmg-signal-vivid, #f5c842);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.socialBtn:hover,
+.socialBtn:focus-visible {
+  opacity: 0.8;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 760px) {
+  .socialBtn {
+    display: none;
+  }
+}
+
+.waBtn {
+    padding: 0 13px;
+  }
+}

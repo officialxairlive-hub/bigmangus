@@ -1,0 +1,702 @@
+/* ==================================================================
+   Sig Sauer Inspired Industrial Firearms & Tactical Store Theme
+   ================================================================== */
+
+.storeWrapper {
+  background: #ffffff;
+  color: #111111;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------- Hero Banner ---------------- */
+
+.heroSection {
+  position: relative;
+  width: 100%;
+  min-height: clamp(340px, 35vw, 440px);
+  background: #0d0d0d url("/banners/sigsauer_hero_2x.jpg") no-repeat center center;
+  background-size: cover;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(50px, 6vw, 80px) 20px clamp(48px, 6vw, 72px);
+  overflow: hidden;
+}
+
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.45) 0%,
+    rgba(0, 0, 0, 0.2) 40%,
+    rgba(0, 0, 0, 0.65) 100%
+  );
+  pointer-events: none;
+}
+
+.heroContent {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.heroHud {
+  position: relative;
+  padding: clamp(20px, 2.5vw, 32px) clamp(30px, 4vw, 54px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(12, 12, 12, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+}
+
+/* Corner bracket HUD marks */
+.hudBracketTopLeft,
+.hudBracketTopRight,
+.hudBracketBottomLeft,
+.hudBracketBottomRight {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.hudBracketTopLeft {
+  top: 0;
+  left: 0;
+  border-top: 2px solid #eaa000;
+  border-left: 2px solid #eaa000;
+}
+
+.hudBracketTopRight {
+  top: 0;
+  right: 0;
+  border-top: 2px solid #eaa000;
+  border-right: 2px solid #eaa000;
+}
+
+.hudBracketBottomLeft {
+  bottom: 0;
+  left: 0;
+  border-bottom: 2px solid #eaa000;
+  border-left: 2px solid #eaa000;
+}
+
+.hudBracketBottomRight {
+  bottom: 0;
+  right: 0;
+  border-bottom: 2px solid #eaa000;
+  border-right: 2px solid #eaa000;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: clamp(42px, 5.5vw, 76px);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ffffff;
+  line-height: 0.95;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8);
+}
+
+.heroSubtitle {
+  margin: 12px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(11px, 1.1vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #f0f0f0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+.heroButtonGroup {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(24px, 3vw, 34px);
+  position: relative;
+  z-index: 3;
+}
+
+.heroBtnGold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #eaa000;
+  color: #000000;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 13px 30px;
+  border: 1px solid #eaa000;
+  border-radius: 0px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  transition: all 0.15s ease;
+}
+
+.heroBtnGold:hover {
+  background: #ffb703;
+  border-color: #ffb703;
+  color: #000000;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(234, 160, 0, 0.4);
+}
+
+.heroBtnDark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 10, 0.75);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 13px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 0px;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: all 0.15s ease;
+}
+
+.heroBtnDark:hover {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* ---------------- Toolbar ---------------- */
+
+.toolbar {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border-top: 1px solid #222222;
+  border-bottom: 1px solid #e0e0e0;
+  background: #ffffff;
+}
+
+.toolbarCategoryTab {
+  background: #000000;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  min-height: 48px;
+  width: 260px;
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-right: 1px solid #111111;
+}
+
+.toolbarGearIcon {
+  color: #eaa000;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.toolbarControls {
+  background: #f4f4f4;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  gap: 16px;
+  min-height: 48px;
+}
+
+.toolbarCount {
+  font-family: Arial, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #333333;
+  margin: 0;
+}
+
+.toolbarSelectGroup {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.toolbarSelectLabel {
+  font-family: Arial, -apple-system, sans-serif;
+  font-size: 11.5px;
+  color: #444444;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolbarSelect {
+  background: #ffffff;
+  border: 1px solid #cccccc;
+  border-radius: 0px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  color: #222222;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
+.toolbarMobileFilterBtn {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: #000000;
+  color: #ffffff;
+  border: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 0px;
+  cursor: pointer;
+}
+
+/* ---------------- Layout: Sidebar + Grid ---------------- */
+
+.mainContainer {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #ffffff;
+}
+
+/* ---------------- Faceted Sidebar ---------------- */
+
+.sidebar {
+  background: #ffffff;
+  border-right: 1px solid #e5e5e5;
+  padding: 24px 20px 48px;
+  align-self: start;
+}
+
+.sidebarSection {
+  border-bottom: 1px solid #eaeaea;
+  padding: 16px 0;
+}
+
+.sidebarSection:first-child {
+  padding-top: 0;
+}
+
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  text-transform: uppercase;
+  color: #111111;
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+
+.sidebarChevron {
+  font-size: 10px;
+  color: #777777;
+  transition: transform 0.2s ease;
+}
+
+.sidebarList {
+  list-style: none;
+  padding: 12px 0 2px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.checkboxItem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #333333;
+  font-weight: 500;
+  user-select: none;
+}
+
+.checkboxItem:hover {
+  color: #000000;
+}
+
+.customCheck {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #999999;
+  border-radius: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.checkboxActive .customCheck {
+  background: #000000;
+  border-color: #000000;
+  color: #eaa000;
+}
+
+.checkGlyph {
+  width: 10px;
+  height: 10px;
+  stroke: #eaa000;
+  stroke-width: 2.5;
+  fill: none;
+}
+
+.checkboxLabel {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.checkboxCount {
+  font-size: 10.5px;
+  color: #888888;
+  margin-left: auto;
+}
+
+.sidebarClearBtn {
+  margin-top: 18px;
+  width: 100%;
+  padding: 8px;
+  background: #f4f4f4;
+  border: 1px solid #e0e0e0;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #444444;
+  cursor: pointer;
+  border-radius: 0px;
+}
+
+.sidebarClearBtn:hover {
+  background: #e8e8e8;
+  color: #000000;
+}
+
+/* ---------------- Product Grid ---------------- */
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #ffffff;
+  width: 100%;
+}
+
+/* ---------------- Sig Product Card ---------------- */
+
+.sigCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-right: 1px solid #e5e5e5;
+  border-bottom: 1px solid #e5e5e5;
+  border-radius: 0px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sigCard:hover {
+  border-color: #000000;
+  z-index: 3;
+}
+
+.cardImageArea {
+  position: relative;
+  width: 100%;
+  height: clamp(170px, 21vh, 210px);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.cardImage {
+  object-fit: contain;
+  max-height: 100%;
+  max-width: 100%;
+  width: auto;
+  transition: transform 0.25s ease;
+}
+
+.sigCard:hover .cardImage {
+  transform: scale(1.04);
+}
+
+.cardContentArea {
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+}
+
+.cardEmblem {
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.emblemSvg {
+  width: 58px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+.cardStatus {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #eaa000;
+  margin: 0 0 4px;
+}
+
+.cardTitle {
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 15.5px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #000000;
+  line-height: 1.15;
+}
+
+.cardSpec {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #666666;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+}
+
+/* ---------------- Bottom Action Bar ---------------- */
+
+.cardBottomBar {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 38px;
+  border-top: 1px solid #eaeaea;
+  margin-top: auto;
+  text-decoration: none;
+  background: #fafafa;
+}
+
+.cardBottomIcon {
+  width: 38px;
+  height: 38px;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.compareGlyph {
+  width: 16px;
+  height: 16px;
+  stroke: #ffffff;
+  fill: none;
+}
+
+.cardBottomButton {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #111111;
+  background: #fafafa;
+  transition: all 0.15s ease;
+}
+
+.cardTriangleArrow {
+  font-size: 9px;
+  color: #eaa000;
+  transition: color 0.15s ease;
+}
+
+/* Active / Highlighted Card Bottom (like the first card in user's image) */
+.cardActive .cardBottomButton,
+.sigCard:hover .cardBottomButton {
+  background: #eaa000;
+  color: #000000;
+}
+
+.cardActive .cardTriangleArrow,
+.sigCard:hover .cardTriangleArrow {
+  color: #000000;
+}
+
+/* ---------------- Empty State ---------------- */
+
+.emptyContainer {
+  grid-column: 1 / -1;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.emptyTitle {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #111111;
+  margin: 0 0 8px;
+}
+
+.emptyDesc {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: #666666;
+  margin: 0 0 18px;
+}
+
+.emptyResetBtn {
+  background: #000000;
+  color: #ffffff;
+  padding: 10px 20px;
+  border: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+/* ---------------- Mobile & Responsive ---------------- */
+
+@media (max-width: 1200px) {
+  .productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .mainContainer {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbarCategoryTab {
+    display: none;
+  }
+
+  .toolbarMobileFilterBtn {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(85vw, 320px);
+    z-index: 100;
+    overflow-y: auto;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .sidebarOpen {
+    display: block;
+  }
+
+  .sidebarScrim {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 99;
+  }
+}
+
+@media (max-width: 600px) {
+  .productGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbarControls {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .toolbarSelectGroup {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

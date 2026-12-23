@@ -1,0 +1,35 @@
+# What does not go to Vercel.
+#
+# `vercel deploy` uploads the working directory. This file takes precedence
+# over .gitignore, so everything that should not ship has to be listed here
+# explicitly — an omission is the difference between a 12 MB upload and a
+# 900 MB one.
+
+# Dependencies and build output. Vercel installs and builds its own.
+node_modules/
+.next/
+out/
+.swc/
+*.tsbuildinfo
+
+# Screenshots taken during development. 45 MB, and none of it is the site.
+preview/
+
+# Retired v1 and earlier v2 work, kept in the repo for reference only.
+legacy/
+
+# Scratch harnesses and local logs.
+*.log
+/tmp/
+
+# Editor and OS noise.
+.DS_Store
+*.swp
+*~
+
+# Duplicate files of the kind macOS creates on copy — "page 2.tsx" and
+# friends become real, type-checked files in the project and have broken the
+# build before. They must never reach a deployment.
+* [0-9].tsx
+* [0-9].ts
+* [0-9].css

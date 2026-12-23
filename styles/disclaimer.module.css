@@ -1,0 +1,82 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(20, 20, 28, 0.62);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  background: var(--bmg-surface);
+  border: 1px solid var(--bmg-line);
+  padding: 40px;
+  max-width: 500px;
+  width: 100%;
+  text-align: center;
+  border-radius: 4px;
+  box-shadow: var(--bmg-shadow-lg);
+}
+
+.title {
+  font-family: var(--font-heading), sans-serif;
+  font-size: 32px;
+  color: #f5c842;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.text {
+  font-family: var(--font-ui), sans-serif;
+  color: var(--bmg-gray);
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 30px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.btnPrimary {
+  background: #f5c842;
+  color: var(--bmg-ink);
+  border: none;
+  padding: 16px;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btnPrimary:hover {
+  background: #ffe066;
+}
+
+.btnSecondary {
+  background: transparent;
+  color: var(--bmg-gray);
+  border: 1px solid var(--bmg-line);
+  padding: 14px;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btnSecondary:hover {
+  background: var(--bmg-surface-2);
+  color: var(--bmg-ink);
+}

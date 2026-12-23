@@ -1,0 +1,211 @@
+/* ==================================================================
+   Category ribbon — the 9 icon categories under the header, each with
+   a mega panel of grouped subcategories. Opens with hover or keyboard
+   focus, closes on mouse-out. No JS.
+================================================================== */
+
+.catBar {
+  position: relative;
+  z-index: 30;
+  /* Flat black. This is the one dark band in the chrome — the header above it
+     stays white, so the two bars read as clearly different layers. */
+  background: #0b0b0f;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+.catList {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, 0.45vw, 9px);
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 clamp(10px, 1.6vw, 24px);
+  list-style: none;
+}
+
+/* static so the mega panel positions against .catBar, not the item */
+.catItem {
+  position: static;
+}
+
+.catLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 0.6vw, 9px);
+  padding: clamp(9px, 0.85vw, 12px) clamp(8px, 0.75vw, 14px);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: clamp(10px, 0.78vw, 11.5px);
+  letter-spacing: 0.045em;
+  /* light on the black bar */
+  color: rgba(255, 255, 255, 0.82);
+  white-space: nowrap;
+  transition: color 0.22s var(--bmg-ease);
+}
+
+.catIcon {
+  width: clamp(20px, 1.75vw, 27px);
+  height: auto;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 0 6px rgba(245, 200, 66, 0.28));
+  transition: transform 0.3s var(--bmg-ease), filter 0.3s var(--bmg-ease);
+}
+
+.catItem:hover .catLink {
+  color: var(--bmg-yellow);
+}
+
+.catItem:hover .catIcon {
+  transform: translateY(-1px) scale(1.08);
+  filter: drop-shadow(0 0 11px rgba(245, 200, 66, 0.55));
+}
+
+/* ---------------- slideshow sync ----------------
+   The item whose slide is on screen gets a yellow rule under its icon and
+   label. Driven by the Hero's slide index, so it cannot drift from the box. */
+.catLink::after {
+  content: "";
+  position: absolute;
+  left: clamp(6px, 0.7vw, 14px);
+  right: clamp(6px, 0.7vw, 14px);
+  bottom: clamp(2px, 0.35vw, 6px);
+  height: 2px;
+  background: var(--bmg-yellow);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.55s var(--bmg-ease);
+}
+
+.catItemActive .catLink::after {
+  transform: scaleX(1);
+}
+
+.catItemActive .catLink {
+  color: var(--bmg-yellow);
+}
+
+.catItemActive .catIcon {
+  filter: drop-shadow(0 0 11px rgba(245, 200, 66, 0.55));
+}
+
+/* ---------------- mega panel ---------------- */
+.mega {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1120px, calc(100vw - 32px));
+  /* flush against the bar: a gap here showed the hero image through the seam
+     and left a dead strip the pointer had to cross */
+  padding-top: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s var(--bmg-ease), visibility 0s 0.2s;
+  z-index: 40;
+}
+
+.catItem:hover .mega,
+.catItem:focus-within .mega {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.2s var(--bmg-ease);
+}
+
+/* The panel was a dark→white gradient with dark text on it, which made the top
+   half of every subcategory list unreadable. Flat white now. */
+.megaInner {
+  background: #ffffff;
+  border: 1px solid var(--bmg-line);
+  border-top: 3px solid var(--bmg-yellow);
+  padding: clamp(20px, 2.1vw, 32px);
+  box-shadow: 0 30px 70px rgba(12, 12, 16, 0.28);
+  transform: translateY(-6px);
+  transition: transform 0.2s var(--bmg-ease);
+}
+
+.catItem:hover .megaInner,
+.catItem:focus-within .megaInner {
+  transform: translateY(0);
+}
+
+.megaBlurb {
+  margin: 0 0 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--bmg-line-soft);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--bmg-gray);
+}
+
+.megaBlurb b {
+  display: inline-block;
+  margin-right: 10px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.055em;
+  color: var(--bmg-yellow);
+}
+
+.megaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: clamp(16px, 2vw, 30px);
+}
+
+.megaHead {
+  display: block;
+  margin-bottom: 11px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: 0.055em;
+  color: var(--bmg-gray);
+}
+
+.megaItems {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.megaItems a {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: rgba(0, 0, 0, 0.82);
+  transition: color 0.18s var(--bmg-ease), padding-left 0.18s var(--bmg-ease);
+}
+
+.megaItems a:hover {
+  color: var(--bmg-yellow);
+  padding-left: 5px;
+}
+
+/* keep the ribbon one line: drop labels before they can overflow */
+@media (max-width: 1320px) {
+  .catLabel {
+    display: none;
+  }
+  .catLink {
+    padding-inline: clamp(8px, 1.1vw, 14px);
+  }
+}
+
+/* the drawer takes over on small screens */
+@media (max-width: 960px) {
+  .catBar {
+    display: none;
+  }
+}

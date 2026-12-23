@@ -1,0 +1,86 @@
+/* The enquiry action. One component, three weights, so a product's only
+   call to action always looks like the same thing wherever it appears. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 3px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--mo-fast) var(--bmg-ease),
+    border-color var(--mo-fast) var(--bmg-ease),
+    color var(--mo-fast) var(--bmg-ease),
+    transform var(--mo-fast) var(--bmg-ease);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.glyph {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+
+/* On a card, over white. */
+.solid {
+  background: var(--bmg-carbon);
+  color: #fff;
+}
+
+.solid:hover,
+.solid:focus-visible {
+  background: var(--bmg-signal-vivid);
+  color: var(--bmg-carbon);
+}
+
+/* Over something dark. */
+.ghost {
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  color: #fff;
+}
+
+.ghost:hover,
+.ghost:focus-visible {
+  border-color: var(--bmg-signal-vivid);
+  color: var(--bmg-signal-vivid);
+}
+
+/* Full-width, for the foot of a product card. */
+.compact {
+  width: 100%;
+  min-height: 44px;
+  background: var(--bmg-white);
+  /* 14% ink was a hairline, not a button edge. */
+  border: 1.5px solid var(--bmg-btn-edge);
+  color: var(--bmg-ink);
+  font-size: 13.5px;
+}
+
+.compact .glyph {
+  width: 16px;
+  height: 16px;
+  color: #25d366;
+}
+
+.compact:hover,
+.compact:focus-visible {
+  background: var(--bmg-carbon);
+  border-color: var(--bmg-carbon);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.compact:hover .glyph,
+.compact:focus-visible .glyph {
+  color: #25d366;
+}
