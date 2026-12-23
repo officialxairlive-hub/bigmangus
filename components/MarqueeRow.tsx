@@ -106,7 +106,17 @@ export default function MarqueeRow({ row }: { row: HomeRow }) {
     setReduced(mq.matches);
     const onChange = () => setReduced(mq.matches);
     mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    // Safari iOS safety: clear stuck touch-hold state when switching tabs or scrolling back
+    const clearHold = () => setHeld(null);
+    window.addEventListener("touchend", clearHold, { passive: true });
+    window.addEventListener("touchcancel", clearHold, { passive: true });
+    document.addEventListener("visibilitychange", clearHold);
+    return () => {
+      mq.removeEventListener("change", onChange);
+      window.removeEventListener("touchend", clearHold);
+      window.removeEventListener("touchcancel", clearHold);
+      document.removeEventListener("visibilitychange", clearHold);
+    };
   }, []);
 
   /* A marquee is decorative movement, not a reveal — but the cards still fade

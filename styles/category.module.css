@@ -1804,19 +1804,47 @@
   color: var(--bmg-paper);
 }
 
-/* ---- phone: the bar wraps into two honest rows ---- */
+/* ---- phone: clean iOS-style store layout ---- */
 @media (max-width: 900px) {
+  .listing {
+    background: #f5f5f7;
+    padding: 16px 14px calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
   .toolbar {
-    gap: 10px 14px;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 0;
+  }
+
+  .barCount {
+    font-size: 12px;
+    color: #6b7280;
   }
 
   .barGroup {
-    gap: 12px;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  /* Hide clunky Per Page selector on mobile phones */
+  .barGroup > .barField:first-child {
+    display: none;
+  }
+
+  .barSelect {
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid rgba(16, 16, 16, 0.14);
+    padding: 6px 12px;
+    min-height: 36px;
+    font-size: 13px;
   }
 
   .barEnd {
     width: 100%;
     margin-left: 0;
+    gap: 8px;
   }
 
   .barEnd .search,
@@ -1825,17 +1853,88 @@
     flex: 1;
   }
 
+  .searchInput {
+    border-radius: 999px !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(16, 16, 16, 0.12) !important;
+    min-height: 44px !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  }
+
   .filterBtn {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    min-height: 32px;
-    padding: 0 12px;
-    border: 1px solid rgba(16, 16, 16, 0.22);
-    background: transparent;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgba(16, 16, 16, 0.14);
+    border-radius: 999px;
+    background: #111215;
     font-family: var(--font-display);
-    font-size: 12px;
-    color: var(--bmg-ink);
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
     cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
   }
+
+  /* Hide giant wall of raw Type/Brand text links on mobile — Filters button handles them cleanly! */
+  .pillsBar {
+    display: none !important;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+
+/* Modern rounded pill chips on desktop & tablet */
+.pillsBar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 0 18px;
+}
+
+.pillGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pillGroupLabel {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #6b7280;
+  margin-right: 4px;
+}
+
+.pillChip {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 16, 16, 0.14);
+  background: #f5f5f7;
+  color: #1f2937;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pillChip:hover {
+  border-color: #111111;
+  background: #e5e7eb;
+}
+
+.pillChipOn {
+  background: #111215;
+  border-color: #111215;
+  color: #f5c842;
 }

@@ -978,25 +978,67 @@
 
 .searchBtn {
   display: none;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
   place-items: center;
-  border: 0;
-  background: none;
-  border-radius: var(--bmg-radius);
-  color: var(--bmg-ink);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  color: #ffffff;
   cursor: pointer;
 }
 
 .searchBtn:focus-visible {
-  outline: 2px solid var(--bmg-carbon);
+  outline: 2px solid #f5c842;
   outline-offset: 2px;
 }
 
-@media (max-width: 860px) {
-  .searchBtn {
-    display: inline-grid;
+@media (max-width: 899px) {
+  .bar {
+    background: rgba(12, 12, 14, 0.84) !important;
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .barInner {
+    padding: 8px 14px !important;
+    min-height: 54px !important;
+    justify-content: space-between !important;
+  }
+
+  .brandMark {
+    height: 30px !important;
+    width: auto !important;
+  }
+
+  /* Bottom App Dock already handles Home, Store, Search, Call & WhatsApp */
+  .searchBtn,
+  .waBtn,
+  .socialBtn {
+    display: none !important;
+  }
+
+  .menuBtn {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    display: inline-flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 !important;
+  }
+
+  .menuBtn span {
+    background: #ffffff !important;
+    width: 18px !important;
+    height: 2px !important;
+    border-radius: 999px;
   }
 }
 
@@ -1837,33 +1879,8 @@ a.megaColHead:focus-visible {
   .waLabel {
     display: none;
   }
-  .socialBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: none;
-  background: transparent;
-  color: var(--bmg-signal-vivid, #f5c842);
-  text-decoration: none;
-  flex-shrink: 0;
-  transition: opacity 180ms ease, transform 180ms ease;
-}
 
-.socialBtn:hover,
-.socialBtn:focus-visible {
-  opacity: 0.8;
-  transform: translateY(-1px);
-}
-
-@media (max-width: 760px) {
-  .socialBtn {
-    display: none;
-  }
-}
-
-.waBtn {
+  .waBtn {
     padding: 0 13px;
   }
 }

@@ -497,128 +497,116 @@
 .marquee {
   position: relative;
   overflow: hidden;
-  /* Vertical breathing room so a card that grows on hover is not guillotined
-     by the clip. 16px covers half of a 5% lift on the tallest card here. */
   padding-block: 16px;
-  /* Feather the ends so cards slide out rather than being guillotined by the
-     container edge. Pure gradient, no filter, so nothing here is animated. */
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0,
-    #000 4%,
-    #000 96%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0,
-    #000 4%,
-    #000 96%,
-    transparent 100%
-  );
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Feather ends cleanly without mask-image (mask-image + overflow + transform freezes
+   infinite keyframes on several iPhone Safari / WebKit builds). */
+@media (min-width: 900px) {
+  .marquee::before,
+  .marquee::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 48px;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .marquee::before {
+    left: 0;
+    background: linear-gradient(to right, rgba(16, 16, 18, 0.55), transparent);
+  }
+  .marquee::after {
+    right: 0;
+    background: linear-gradient(to left, rgba(16, 16, 18, 0.55), transparent);
+  }
 }
 
 .marqueeTrack {
   display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
   width: max-content;
   will-change: transform;
-  animation: bmg-marquee 48s linear infinite;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  -webkit-animation: bmg-marquee 44s linear infinite;
+  animation: bmg-marquee 44s linear infinite;
 }
 
 .marqueeSet {
   display: flex;
-  gap: clamp(16px, 1.8vw, 28px);
-  padding-right: clamp(16px, 1.8vw, 28px);
+  flex-direction: row;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: clamp(14px, 1.8vw, 24px);
+  padding-right: clamp(14px, 1.8vw, 24px);
 }
 
-/*
- * A press stops the row; a hover does not.
- *
- * Hovering only enlarges. Stopping the row on hover sounds helpful but leaves
- * it stopped almost permanently, because the pointer crosses the row on its way
- * to anywhere else on the page. A press is deliberate — someone holding a
- * product down is saying "I am looking at this one" — so it is the honest
- * trigger for stopping the motion, and it now works the same whether the press
- * comes from a mouse button or a finger.
- *
- * `[data-hold]` is set from pointer events rather than CSS `:active`, because
- * `:active` is dropped the moment the pointer moves a few pixels, which would
- * make the pause flicker during an ordinary press.
- *
- * Keyboard focus pauses it too. Tabbing into the row is someone reaching for a
- * specific link, and a target that slides out from under the focus ring is
- * unusable — that is not a preference, it is the difference between the row
- * being navigable by keyboard or not.
- *
- * `:focus-visible`, not `:focus-within`. A mouse press on a link also focuses
- * it, so `:focus-within` caught every click too and left the row stopped after
- * the visitor had let go — the hold looked like it had jammed. `:focus-visible`
- * is true only when the browser decided a focus ring should be shown, which
- * means the keyboard, which is exactly the case this rule is for.
- *
- * The Pause button remains the real control, and it is what a visitor with
- * motion sensitivity is pointed at.
- */
 .marquee:has(:focus-visible) .marqueeTrack,
 .marquee[data-paused] .marqueeTrack,
 .marquee[data-hold] .marqueeTrack {
+  -webkit-animation-play-state: paused;
   animation-play-state: paused;
 }
 
-/*
- * Older engines without `:has()` fall back to `:focus-within`. The cost is that
- * a mouse click leaves the row stopped until focus moves; the alternative, no
- * rule at all, would make the row unreachable by keyboard.
- */
 @supports not selector(:has(*)) {
   .marquee:focus-within .marqueeTrack {
+    -webkit-animation-play-state: paused;
     animation-play-state: paused;
   }
 }
 
-@keyframes bmg-marquee {
-  from {
+@-webkit-keyframes bmg-marquee {
+  0% {
+    -webkit-transform: translate3d(0, 0, 0);
     transform: translate3d(0, 0, 0);
   }
-  to {
-    /* Half the track is exactly one full copy of the list. */
+  100% {
+    -webkit-transform: translate3d(-50%, 0, 0);
     transform: translate3d(-50%, 0, 0);
   }
 }
 
-/* Fixed card width — a marquee needs a deterministic step, and flex-basis in
-   a max-content track would make the two copies unequal if content differed. */
-/*
- * Cards, sized so the product is actually legible in the row.
- *
- * At 216px on a 390px phone the square shot inside was only ~168px wide after
- * the 11% surround, which is small enough that you are looking at a shape
- * rather than at the object. 264px and a 9% surround takes the product itself
- * to ~214px — a 27% larger subject in the same row, and still 1.5 cards
- * visible at once so the row clearly reads as something that slides.
- */
+@keyframes bmg-marquee {
+  0% {
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    -webkit-transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 .marquee .card {
   flex: 0 0 auto;
-  width: clamp(230px, 18vw, 270px);
-  border-radius: 0px;
-  border: 1px solid #e5e5e5;
-  box-shadow: none;
+  width: clamp(220px, 18vw, 270px);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   background: #ffffff;
+  overflow: hidden;
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .marquee .card:hover,
 .marquee .card[data-hold] {
-  border-color: #000000;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border-color: #f5c842;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
   transform: translateY(-4px);
   z-index: 5;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* No motion by default: the track becomes a normal sideways scroll and every
-     product is still present and reachable. */
+  /* Keep smooth marquee running ONLY when the user explicitly requests play,
+     OR when on a mobile viewport — Wait, keep WCAG respect via Pause button. */
   .marqueeTrack {
+    -webkit-animation: none;
     animation: none;
   }
 
@@ -627,11 +615,9 @@
     scrollbar-width: thin;
   }
 
-  /* …unless the visitor asks for it. The Play button sets data-run, and an
-     explicit request outranks the system preference — otherwise a guest whose
-     Mac reduces motion would have no way to see the row move at all. */
   .marquee[data-run] .marqueeTrack {
-    animation: bmg-marquee 48s linear infinite;
+    -webkit-animation: bmg-marquee 44s linear infinite;
+    animation: bmg-marquee 44s linear infinite;
   }
 }
 
@@ -639,6 +625,16 @@
   .rowHeadEnd {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .marqueeTrack {
+    /* Slightly brisker step on smaller screens so motion is unmistakable */
+    -webkit-animation-duration: 34s;
+    animation-duration: 34s;
+  }
+
+  .marquee .card {
+    width: 210px;
   }
 }
 

@@ -163,6 +163,13 @@
   }
 }
 
+/* Hide floating store button on mobile where the Bottom App Dock handles navigation. */
+@media (max-width: 899px) {
+  .fab {
+    display: none !important;
+  }
+}
+
 /* Printing a page should not staple a button to the corner. */
 @media print {
   .fab {

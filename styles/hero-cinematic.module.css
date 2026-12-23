@@ -200,7 +200,7 @@
   line-height: 1;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  border-radius: var(--bmg-radius);
+  border-radius: 999px;
   white-space: nowrap;
   transition: transform 180ms var(--bmg-ease), box-shadow 180ms var(--bmg-ease),
     border-color 180ms var(--bmg-ease), color 180ms var(--bmg-ease);
