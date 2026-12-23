@@ -9,6 +9,8 @@ type Props = {
   /** The product's stable id — this is what ends up in the message. */
   id: string;
   name: string;
+  /** Optional selected variant summary (e.g. "Caliber: .45" or "Color: Black"). */
+  optionsSummary?: string;
   /** `solid` on the card, `ghost` where a solid button would shout. */
   variant?: "solid" | "ghost" | "compact";
   className?: string;
@@ -26,6 +28,7 @@ type Props = {
 export default function EnquireButton({
   id,
   name,
+  optionsSummary,
   variant = "solid",
   className,
 }: Props) {
@@ -33,15 +36,19 @@ export default function EnquireButton({
   return (
     <a
       className={cls}
-      href={enquiryLink(name, id)}
+      href={enquiryLink(name, id, optionsSummary)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Enquire on WhatsApp about ${name}`}
+      aria-label={`Enquire on WhatsApp about ${name}${optionsSummary ? ` (${optionsSummary})` : ""}`}
       /* The one thing the handler does is note the enquiry in the admin log.
          It cannot block or delay the navigation: addLead swallows its own
          storage errors and the anchor's default behaviour is left alone. */
       onClick={() => {
-        addLead({ kind: "product", productId: id, productName: name });
+        addLead({
+          kind: "product",
+          productId: id,
+          productName: optionsSummary ? `${name} — ${optionsSummary}` : name,
+        });
       }}
     >
       <WhatsAppIcon className={s.glyph} />

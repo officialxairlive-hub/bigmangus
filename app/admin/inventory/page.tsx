@@ -148,6 +148,8 @@ export default function InventoryManager() {
   const [isNew, setIsNew] = useState(false);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [bulletsText, setBulletsText] = useState("");
+  const [variantName, setVariantName] = useState("");
+  const [variantOptionsText, setVariantOptionsText] = useState("");
   const [newImgUrl, setNewImgUrl] = useState("");
   const [toast, setToast] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -226,6 +228,11 @@ export default function InventoryManager() {
     };
     setEditing(clone);
     setBulletsText((clone.bulletSpecs || []).join("\n"));
+    const firstVar = clone.variants?.[0];
+    setVariantName(firstVar?.name || "");
+    setVariantOptionsText(
+      firstVar ? firstVar.options.map((o) => o.label).join(", ") : ""
+    );
     setActivePhotoIdx(Math.max(0, clone.gallery!.indexOf(clone.image)));
     setNewImgUrl("");
     setIsNew(false);
@@ -235,6 +242,8 @@ export default function InventoryManager() {
     const d = emptyDraft();
     setEditing(d);
     setBulletsText("");
+    setVariantName("");
+    setVariantOptionsText("");
     setActivePhotoIdx(0);
     setNewImgUrl("");
     setIsNew(true);
@@ -252,11 +261,29 @@ export default function InventoryManager() {
     const primary = editing.image && gallery.includes(editing.image)
       ? editing.image
       : gallery[0] || editing.image || "/products/catalog/placeholder.jpg";
+    const existingSwatches = new Map<string, string>();
+    (editing.variants?.[0]?.options || []).forEach((o) => {
+      if (o.swatch) existingSwatches.set(o.label.toLowerCase(), o.swatch);
+    });
+    const parsedOpts = variantOptionsText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((label) => {
+        const swatch = existingSwatches.get(label.toLowerCase());
+        return swatch ? { label, swatch } : { label };
+      });
+    const variants =
+      variantName.trim() && parsedOpts.length > 0
+        ? [{ name: variantName.trim(), options: parsedOpts }]
+        : undefined;
+
     const finalProd: Product = {
       ...editing,
       id,
       image: primary,
       gallery: gallery.length ? gallery : [primary],
+      variants,
       bulletSpecs: bulletsText
         .split("\n")
         .map((line) => line.trim())
@@ -1032,6 +1059,32 @@ export default function InventoryManager() {
                       value={bulletsText}
                       onChange={(e) => setBulletsText(e.target.value)}
                     />
+                  </div>
+                </section>
+
+                <section className={s.sectionCard}>
+                  <h3 className={s.sectionTitle}>Sub-Options (Caliber / Color)</h3>
+                  <div className={s.row2}>
+                    <div className={s.field}>
+                      <label htmlFor="prod-var-name">Option Name</label>
+                      <input
+                        id="prod-var-name"
+                        className={s.input}
+                        placeholder="e.g. Caliber or Color"
+                        value={variantName}
+                        onChange={(e) => setVariantName(e.target.value)}
+                      />
+                    </div>
+                    <div className={s.field}>
+                      <label htmlFor="prod-var-opts">Choices (comma separated)</label>
+                      <input
+                        id="prod-var-opts"
+                        className={s.input}
+                        placeholder="e.g. .45, .32, .315, .380, .30, .22"
+                        value={variantOptionsText}
+                        onChange={(e) => setVariantOptionsText(e.target.value)}
+                      />
+                    </div>
                   </div>
                 </section>
 

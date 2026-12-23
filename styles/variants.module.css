@@ -1,0 +1,73 @@
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 18px 0 4px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-family: var(--font-mono, monospace);
+  color: #555;
+}
+
+.selected {
+  color: #111;
+  font-weight: 700;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1.5px solid #d4d7de;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #14161a;
+  font-family: var(--font-body, sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.option:hover {
+  border-color: #111;
+}
+
+.optionActive {
+  background: #111215;
+  border-color: #111215;
+  color: #f5c842;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
+}
+
+.optionActive .swatch {
+  border-color: rgba(255, 255, 255, 0.65);
+}

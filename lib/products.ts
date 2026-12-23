@@ -9,6 +9,17 @@ export type ProductFamily =
 
 export type ProductStatus = "draft" | "ready" | "published";
 
+export type ProductVariantOption = {
+  label: string;
+  /** Optional hex swatch shown on color selectors. */
+  swatch?: string;
+};
+
+export type ProductVariantGroup = {
+  name: string;
+  options: ProductVariantOption[];
+};
+
 export type Product = {
   id: string;
   sku?: string;
@@ -24,14 +35,18 @@ export type Product = {
   description?: string;
   /** Bullet-point specifications shown on the product detail page. */
   bulletSpecs?: string[];
+  /** Selectable sub-options such as caliber or color. */
+  variants?: ProductVariantGroup[];
   family: ProductFamily;
   /** Sub-type within the family — drives subcategory chips and Type filters. */
   type: string;
   /** Category slugs this product belongs to (parent and child both). */
   cats: string[];
   image: string;
-  /** Extra angles and packaging photos. */
+  /** Studio white-background images shown publicly on the storefront. */
   gallery?: string[];
+  /** Raw source/reference photos kept for admin panel reference only. */
+  sourceGallery?: string[];
   /** Whether the hero image has a clean studio white background. */
   studioReady?: boolean;
   /** Flagged in the admin panel when caliber/model needs owner confirmation. */
@@ -70,12 +85,10 @@ export const inr = (n: number): string => {
 };
 
 /**
- * Big Man Guns — Verified Product Inventory (29 distinct lines, 77 source photos).
- * Previous demo/placeholder lines were removed and replaced with the organized
- * product catalog. Use /admin/inventory to edit titles, descriptions, categories,
- * photos, verification flags, and export an updated products.ts or CSV anytime.
+ * Full inventory (all 29 lines, including items still awaiting studio photos).
+ * Used by /admin/inventory so the owner can manage and upload studio shots.
  */
-export const PRODUCTS: Product[] = [
+export const ALL_PRODUCTS: Product[] = [
   {
     "id": "silhouette-target-sheet",
     "sku": "BMG-TGT-001",
@@ -99,13 +112,14 @@ export const PRODUCTS: Product[] = [
       "paper-targets"
     ],
     "image": "/products/catalog/silhouette-target-sheet/img_1780.jpg",
-    "gallery": [
-      "/products/catalog/silhouette-target-sheet/img_1780.jpg"
-    ],
+    "gallery": [],
     "studioReady": false,
     "needsVerification": false,
     "verificationNote": "",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/silhouette-target-sheet/img_1780.jpg"
+    ]
   },
   {
     "id": "bullseye-silhouette-target",
@@ -130,13 +144,14 @@ export const PRODUCTS: Product[] = [
       "paper-targets"
     ],
     "image": "/products/catalog/bullseye-silhouette-target/img_1781.jpg",
-    "gallery": [
-      "/products/catalog/bullseye-silhouette-target/img_1781.jpg"
-    ],
+    "gallery": [],
     "studioReady": false,
     "needsVerification": false,
     "verificationNote": "",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/bullseye-silhouette-target/img_1781.jpg"
+    ]
   },
   {
     "id": "real-avid-smart-wrench-1911",
@@ -162,13 +177,15 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/real-avid-smart-wrench-1911/real-avid-smart-wrench-1911_hero_white.jpg",
     "gallery": [
-      "/products/catalog/real-avid-smart-wrench-1911/real-avid-smart-wrench-1911_hero_white.jpg",
-      "/products/catalog/real-avid-smart-wrench-1911/img_6992.jpg"
+      "/products/catalog/real-avid-smart-wrench-1911/real-avid-smart-wrench-1911_hero_white.jpg"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/real-avid-smart-wrench-1911/img_6992.jpg"
+    ]
   },
   {
     "id": "pridefend-1911-bushing-wrench",
@@ -194,13 +211,15 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/pridefend-1911-bushing-wrench/pridefend-1911-bushing-wrench_hero_white.jpg",
     "gallery": [
-      "/products/catalog/pridefend-1911-bushing-wrench/pridefend-1911-bushing-wrench_hero_white.jpg",
-      "/products/catalog/pridefend-1911-bushing-wrench/img_6994.jpg"
+      "/products/catalog/pridefend-1911-bushing-wrench/pridefend-1911-bushing-wrench_hero_white.jpg"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/pridefend-1911-bushing-wrench/img_6994.jpg"
+    ]
   },
   {
     "id": "mag-rabbit-1911-loader",
@@ -226,24 +245,27 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/mag-rabbit-1911-loader/mag-rabbit-1911-loader_hero_white.jpg",
     "gallery": [
-      "/products/catalog/mag-rabbit-1911-loader/mag-rabbit-1911-loader_hero_white.jpg",
-      "/products/catalog/mag-rabbit-1911-loader/img_6996.jpg",
-      "/products/catalog/mag-rabbit-1911-loader/img_6997.jpg"
+      "/products/catalog/mag-rabbit-1911-loader/mag-rabbit-1911-loader_hero_white.jpg"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/mag-rabbit-1911-loader/img_6996.jpg",
+      "/products/catalog/mag-rabbit-1911-loader/img_6997.jpg"
+    ]
   },
   {
     "id": "big-man-gunz-puck-container",
     "sku": "BMG-MRC-001",
     "brand": "Big Man Guns",
     "name": "Big Man Guns Branded Knurled Puck / Parts Container",
-    "spec": "Big Man Gunz Custom · Matte black with full-color top graphic · Knurled textured grip",
+    "spec": "Calibers: .45 · .32 · .315 · .380 · .30 · .22 · Big Man Guns",
     "fitment": "Ammo Box Available in all calibers",
     "description": "Signature Big Man Gunz branded matte black knurled round container featuring the full-color Big Man Gunz mascot emblem on the lid. Grippy machined/textured rim makes opening easy for storing small firearm parts, screws, pins, earplugs, or range essentials.",
     "bulletSpecs": [
+      "Caliber Options: .45, .32, .315, .380, .30, .22",
       "Brand: Big Man Gunz Custom",
       "Color: Matte black with full-color top graphic",
       "Rim: Knurled textured grip",
@@ -259,14 +281,41 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/big-man-gunz-puck-container/big-man-gunz-puck-container_hero_white.jpg",
     "gallery": [
-      "/products/catalog/big-man-gunz-puck-container/big-man-gunz-puck-container_hero_white.jpg",
-      "/products/catalog/big-man-gunz-puck-container/img_6998.jpg",
-      "/products/catalog/big-man-gunz-puck-container/img_6999.jpg"
+      "/products/catalog/big-man-gunz-puck-container/big-man-gunz-puck-container_hero_white.jpg"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "Confirm exact product type/function (e.g., gunsmithing parts puck, cleaning mat tin, or coaster/storage case) and material.",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/big-man-gunz-puck-container/img_6998.jpg",
+      "/products/catalog/big-man-gunz-puck-container/img_6999.jpg"
+    ],
+    "variants": [
+      {
+        "name": "Caliber",
+        "options": [
+          {
+            "label": ".45"
+          },
+          {
+            "label": ".32"
+          },
+          {
+            "label": ".315"
+          },
+          {
+            "label": ".380"
+          },
+          {
+            "label": ".30"
+          },
+          {
+            "label": ".22"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "snap-caps-315-bore-rifle",
@@ -291,18 +340,20 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/snap-caps-315-bore-rifle/IMG_7001.HEIC_0ac8b395_2K.png",
     "gallery": [
-      "/products/catalog/snap-caps-315-bore-rifle/IMG_7001.HEIC_0ac8b395_2K.png",
+      "/products/catalog/snap-caps-315-bore-rifle/IMG_7001.HEIC_0ac8b395_2K.png"
+    ],
+    "studioReady": true,
+    "needsVerification": true,
+    "verificationNote": "Confirm MRP/pricing and whether single-round photo IMG_7005/7006 belongs to .315 Bore.",
+    "status": "draft",
+    "sourceGallery": [
       "/products/catalog/snap-caps-315-bore-rifle/img_7001.jpg",
       "/products/catalog/snap-caps-315-bore-rifle/img_7002.jpg",
       "/products/catalog/snap-caps-315-bore-rifle/img_7003.jpg",
       "/products/catalog/snap-caps-315-bore-rifle/img_7004.jpg",
       "/products/catalog/snap-caps-315-bore-rifle/img_7005.jpg",
       "/products/catalog/snap-caps-315-bore-rifle/img_7006.jpg"
-    ],
-    "studioReady": true,
-    "needsVerification": true,
-    "verificationNote": "Confirm MRP/pricing and whether single-round photo IMG_7005/7006 belongs to .315 Bore.",
-    "status": "draft"
+    ]
   },
   {
     "id": "snap-caps-12-bore-shotgun",
@@ -327,15 +378,17 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/snap-caps-12-bore-shotgun/IMG_7007.HEIC_fbdb5087_2K.png",
     "gallery": [
-      "/products/catalog/snap-caps-12-bore-shotgun/IMG_7007.HEIC_fbdb5087_2K.png",
-      "/products/catalog/snap-caps-12-bore-shotgun/img_7007.jpg",
-      "/products/catalog/snap-caps-12-bore-shotgun/img_7008.jpg",
-      "/products/catalog/snap-caps-12-bore-shotgun/img_7009.jpg"
+      "/products/catalog/snap-caps-12-bore-shotgun/IMG_7007.HEIC_fbdb5087_2K.png"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "Verify exact shotgun gauge (12 Bore vs 20 Bore) before publishing.",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/snap-caps-12-bore-shotgun/img_7007.jpg",
+      "/products/catalog/snap-caps-12-bore-shotgun/img_7008.jpg",
+      "/products/catalog/snap-caps-12-bore-shotgun/img_7009.jpg"
+    ]
   },
   {
     "id": "snap-caps-spitzer-rifle",
@@ -360,15 +413,17 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/snap-caps-spitzer-rifle/IMG_7010.HEIC_8501707b_2K.png",
     "gallery": [
-      "/products/catalog/snap-caps-spitzer-rifle/IMG_7010.HEIC_8501707b_2K.png",
-      "/products/catalog/snap-caps-spitzer-rifle/img_7010.jpg",
-      "/products/catalog/snap-caps-spitzer-rifle/img_7011.jpg",
-      "/products/catalog/snap-caps-spitzer-rifle/img_7012.jpg"
+      "/products/catalog/snap-caps-spitzer-rifle/IMG_7010.HEIC_8501707b_2K.png"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "VERIFY EXACT CALIBER (e.g., .30-06, .308 Win, .270, or .223 Rem) from physical pack before listing.",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/snap-caps-spitzer-rifle/img_7010.jpg",
+      "/products/catalog/snap-caps-spitzer-rifle/img_7011.jpg",
+      "/products/catalog/snap-caps-spitzer-rifle/img_7012.jpg"
+    ]
   },
   {
     "id": "snap-caps-pistol-red",
@@ -393,15 +448,17 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/snap-caps-pistol-red/IMG_7013.HEIC_e2ad130c_2K.png",
     "gallery": [
-      "/products/catalog/snap-caps-pistol-red/IMG_7013.HEIC_e2ad130c_2K.png",
-      "/products/catalog/snap-caps-pistol-red/img_7013.jpg",
-      "/products/catalog/snap-caps-pistol-red/img_7014.jpg",
-      "/products/catalog/snap-caps-pistol-red/img_7015.jpg"
+      "/products/catalog/snap-caps-pistol-red/IMG_7013.HEIC_e2ad130c_2K.png"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "VERIFY EXACT CALIBER (e.g., .32 ACP, 9mm, .380, or .45 ACP) from physical pack before listing.",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/snap-caps-pistol-red/img_7013.jpg",
+      "/products/catalog/snap-caps-pistol-red/img_7014.jpg",
+      "/products/catalog/snap-caps-pistol-red/img_7015.jpg"
+    ]
   },
   {
     "id": "snap-caps-pistol-brass-base",
@@ -426,14 +483,16 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/snap-caps-pistol-brass-base/IMG_7016.HEIC_ded36269_2K.png",
     "gallery": [
-      "/products/catalog/snap-caps-pistol-brass-base/IMG_7016.HEIC_ded36269_2K.png",
-      "/products/catalog/snap-caps-pistol-brass-base/img_7016.jpg",
-      "/products/catalog/snap-caps-pistol-brass-base/img_7017.jpg"
+      "/products/catalog/snap-caps-pistol-brass-base/IMG_7016.HEIC_ded36269_2K.png"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "VERIFY EXACT CALIBER (e.g., 9mm / .32 ACP / .380 / .38 Special) from physical pack before listing.",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/snap-caps-pistol-brass-base/img_7016.jpg",
+      "/products/catalog/snap-caps-pistol-brass-base/img_7017.jpg"
+    ]
   },
   {
     "id": "snap-caps-bottleneck-rifle-b",
@@ -458,14 +517,16 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/snap-caps-bottleneck-rifle-b/IMG_7020.HEIC_197ec305_2K.png",
     "gallery": [
-      "/products/catalog/snap-caps-bottleneck-rifle-b/IMG_7020.HEIC_197ec305_2K.png",
-      "/products/catalog/snap-caps-bottleneck-rifle-b/img_7020.jpg",
-      "/products/catalog/snap-caps-bottleneck-rifle-b/img_7021.jpg"
+      "/products/catalog/snap-caps-bottleneck-rifle-b/IMG_7020.HEIC_197ec305_2K.png"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "VERIFY EXACT CALIBER (differs in profile from IMG_7010; possibly .30-06, .315, or .375/.243) before listing.",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/snap-caps-bottleneck-rifle-b/img_7020.jpg",
+      "/products/catalog/snap-caps-bottleneck-rifle-b/img_7021.jpg"
+    ]
   },
   {
     "id": "recover-cc3-1911-grip-rail",
@@ -493,17 +554,19 @@ export const PRODUCTS: Product[] = [
     "image": "/products/catalog/recover-cc3-1911-grip-rail/IMG_7093.HEIC_3de7da3e_2K.png",
     "gallery": [
       "/products/catalog/recover-cc3-1911-grip-rail/IMG_7093.HEIC_3de7da3e_2K.png",
-      "/products/catalog/recover-cc3-1911-grip-rail/recover-cc3-1911-grip-rail_hero_white.jpg",
+      "/products/catalog/recover-cc3-1911-grip-rail/recover-cc3-1911-grip-rail_hero_white.jpg"
+    ],
+    "studioReady": true,
+    "needsVerification": false,
+    "verificationNote": "Confirm exact variant inside box: CC3H (Full-Size w/ Hammer), CC3P, or CC3C (Compact).",
+    "status": "ready",
+    "sourceGallery": [
       "/products/catalog/recover-cc3-1911-grip-rail/img_7091.jpg",
       "/products/catalog/recover-cc3-1911-grip-rail/img_7092.jpg",
       "/products/catalog/recover-cc3-1911-grip-rail/img_7093.jpg",
       "/products/catalog/recover-cc3-1911-grip-rail/img_7094.jpg",
       "/products/catalog/recover-cc3-1911-grip-rail/img_7095.jpg"
-    ],
-    "studioReady": true,
-    "needsVerification": false,
-    "verificationNote": "Confirm exact variant inside box: CC3H (Full-Size w/ Hammer), CC3P, or CC3C (Compact).",
-    "status": "ready"
+    ]
   },
   {
     "id": "polecraft-kydex-iwb-holster-compact",
@@ -529,15 +592,17 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/polecraft-kydex-iwb-holster-compact/polecraft-kydex-iwb-holster-compact_hero_white.jpg",
     "gallery": [
-      "/products/catalog/polecraft-kydex-iwb-holster-compact/polecraft-kydex-iwb-holster-compact_hero_white.jpg",
-      "/products/catalog/polecraft-kydex-iwb-holster-compact/img_7096.jpg",
-      "/products/catalog/polecraft-kydex-iwb-holster-compact/img_7097.jpg",
-      "/products/catalog/polecraft-kydex-iwb-holster-compact/img_7098.jpg"
+      "/products/catalog/polecraft-kydex-iwb-holster-compact/polecraft-kydex-iwb-holster-compact_hero_white.jpg"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "CONFIRM EXACT FIREARM FITMENT (check molded shape/bag — no barcode label photographed for this unit).",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/polecraft-kydex-iwb-holster-compact/img_7096.jpg",
+      "/products/catalog/polecraft-kydex-iwb-holster-compact/img_7097.jpg",
+      "/products/catalog/polecraft-kydex-iwb-holster-compact/img_7098.jpg"
+    ]
   },
   {
     "id": "polecraft-beretta-92a1-iwb-holster",
@@ -564,17 +629,19 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/polecraft-beretta-92a1-iwb-holster/polecraft-beretta-92a1-iwb-holster_hero_white.jpg",
     "gallery": [
-      "/products/catalog/polecraft-beretta-92a1-iwb-holster/polecraft-beretta-92a1-iwb-holster_hero_white.jpg",
+      "/products/catalog/polecraft-beretta-92a1-iwb-holster/polecraft-beretta-92a1-iwb-holster_hero_white.jpg"
+    ],
+    "studioReady": true,
+    "needsVerification": false,
+    "verificationNote": "Verified from label IMG_7104: X003PYEL59 / Beretta 92 A1-IBR-3.",
+    "status": "ready",
+    "sourceGallery": [
       "/products/catalog/polecraft-beretta-92a1-iwb-holster/img_7100.jpg",
       "/products/catalog/polecraft-beretta-92a1-iwb-holster/img_7101.jpg",
       "/products/catalog/polecraft-beretta-92a1-iwb-holster/img_7102.jpg",
       "/products/catalog/polecraft-beretta-92a1-iwb-holster/img_7103.jpg",
       "/products/catalog/polecraft-beretta-92a1-iwb-holster/img_7104.jpg"
-    ],
-    "studioReady": true,
-    "needsVerification": false,
-    "verificationNote": "Verified from label IMG_7104: X003PYEL59 / Beretta 92 A1-IBR-3.",
-    "status": "ready"
+    ]
   },
   {
     "id": "double-leather-mag-pouch-brown",
@@ -602,14 +669,16 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/double-leather-mag-pouch-brown/double-leather-mag-pouch-brown_hero_white.jpg",
     "gallery": [
-      "/products/catalog/double-leather-mag-pouch-brown/double-leather-mag-pouch-brown_hero_white.jpg",
-      "/products/catalog/double-leather-mag-pouch-brown/img_7105.jpg",
-      "/products/catalog/double-leather-mag-pouch-brown/img_7106.jpg"
+      "/products/catalog/double-leather-mag-pouch-brown/double-leather-mag-pouch-brown_hero_white.jpg"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "Confirm compatible magazine type (single-stack 1911 / .32 vs double-stack 9mm).",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/double-leather-mag-pouch-brown/img_7105.jpg",
+      "/products/catalog/double-leather-mag-pouch-brown/img_7106.jpg"
+    ]
   },
   {
     "id": "universal-kydex-mag-pouch",
@@ -637,17 +706,19 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/universal-kydex-mag-pouch/universal-kydex-mag-pouch_hero_white.jpg",
     "gallery": [
-      "/products/catalog/universal-kydex-mag-pouch/universal-kydex-mag-pouch_hero_white.jpg",
+      "/products/catalog/universal-kydex-mag-pouch/universal-kydex-mag-pouch_hero_white.jpg"
+    ],
+    "studioReady": true,
+    "needsVerification": true,
+    "verificationNote": "Confirm compatible magazine size (single vs double-stack 9mm/.40/.45).",
+    "status": "draft",
+    "sourceGallery": [
       "/products/catalog/universal-kydex-mag-pouch/img_7107.jpg",
       "/products/catalog/universal-kydex-mag-pouch/img_7108.jpg",
       "/products/catalog/universal-kydex-mag-pouch/img_7109.jpg",
       "/products/catalog/universal-kydex-mag-pouch/img_7110.jpg",
       "/products/catalog/universal-kydex-mag-pouch/img_7111.jpg"
-    ],
-    "studioReady": true,
-    "needsVerification": true,
-    "verificationNote": "Confirm compatible magazine size (single vs double-stack 9mm/.40/.45).",
-    "status": "draft"
+    ]
   },
   {
     "id": "darkfang-1911-g10-laser-grips",
@@ -675,16 +746,18 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/darkfang-1911-g10-laser-grips/darkfang-1911-g10-laser-grips_hero_white.jpg",
     "gallery": [
-      "/products/catalog/darkfang-1911-g10-laser-grips/darkfang-1911-g10-laser-grips_hero_white.jpg",
-      "/products/catalog/darkfang-1911-g10-laser-grips/img_7116.jpg",
-      "/products/catalog/darkfang-1911-g10-laser-grips/img_7115.jpg",
-      "/products/catalog/darkfang-1911-g10-laser-grips/img_7113.jpg",
-      "/products/catalog/darkfang-1911-g10-laser-grips/img_7117.jpg"
+      "/products/catalog/darkfang-1911-g10-laser-grips/darkfang-1911-g10-laser-grips_hero_white.jpg"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "Verified from label IMG_7115: Darkfang logo, Class IIIa laser (515-545nm Green).",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/darkfang-1911-g10-laser-grips/img_7116.jpg",
+      "/products/catalog/darkfang-1911-g10-laser-grips/img_7115.jpg",
+      "/products/catalog/darkfang-1911-g10-laser-grips/img_7113.jpg",
+      "/products/catalog/darkfang-1911-g10-laser-grips/img_7117.jpg"
+    ]
   },
   {
     "id": "smith-wesson-extreme-ops-knife",
@@ -709,15 +782,17 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/smith-wesson-extreme-ops-knife/smith-wesson-extreme-ops-knife_hero_white.jpg",
     "gallery": [
-      "/products/catalog/smith-wesson-extreme-ops-knife/smith-wesson-extreme-ops-knife_hero_white.jpg",
-      "/products/catalog/smith-wesson-extreme-ops-knife/img_7119.jpg",
-      "/products/catalog/smith-wesson-extreme-ops-knife/img_7118.jpg",
-      "/products/catalog/smith-wesson-extreme-ops-knife/img_7120.jpg"
+      "/products/catalog/smith-wesson-extreme-ops-knife/smith-wesson-extreme-ops-knife_hero_white.jpg"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "Verified from box IMG_7120: Extreme Ops Clip Point Serrated.",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/smith-wesson-extreme-ops-knife/img_7119.jpg",
+      "/products/catalog/smith-wesson-extreme-ops-knife/img_7118.jpg",
+      "/products/catalog/smith-wesson-extreme-ops-knife/img_7120.jpg"
+    ]
   },
   {
     "id": "votatu-g2l-g-light-laser",
@@ -748,7 +823,13 @@ export const PRODUCTS: Product[] = [
     "image": "/products/catalog/votatu-g2l-g-light-laser/IMG_7128.HEIC_3d3b1167_2K.png",
     "gallery": [
       "/products/catalog/votatu-g2l-g-light-laser/IMG_7128.HEIC_3d3b1167_2K.png",
-      "/products/catalog/votatu-g2l-g-light-laser/votatu-g2l-g-light-laser_hero_white.jpg",
+      "/products/catalog/votatu-g2l-g-light-laser/votatu-g2l-g-light-laser_hero_white.jpg"
+    ],
+    "studioReady": true,
+    "needsVerification": false,
+    "verificationNote": "Verified from unit & box: Votatu G2L-G, Serial V08111/26AP30, Green Laser sticker.",
+    "status": "ready",
+    "sourceGallery": [
       "/products/catalog/votatu-g2l-g-light-laser/img_7127.jpg",
       "/products/catalog/votatu-g2l-g-light-laser/img_7128.jpg",
       "/products/catalog/votatu-g2l-g-light-laser/img_7124.jpg",
@@ -756,11 +837,7 @@ export const PRODUCTS: Product[] = [
       "/products/catalog/votatu-g2l-g-light-laser/img_7125.jpg",
       "/products/catalog/votatu-g2l-g-light-laser/img_7126.jpg",
       "/products/catalog/votatu-g2l-g-light-laser/img_7121.jpg"
-    ],
-    "studioReady": true,
-    "needsVerification": false,
-    "verificationNote": "Verified from unit & box: Votatu G2L-G, Serial V08111/26AP30, Green Laser sticker.",
-    "status": "ready"
+    ]
   },
   {
     "id": "pearce-grip-1911-finger-groove",
@@ -786,13 +863,15 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/pearce-grip-1911-finger-groove/pearce-grip-1911-finger-groove_hero_white.jpg",
     "gallery": [
-      "/products/catalog/pearce-grip-1911-finger-groove/pearce-grip-1911-finger-groove_hero_white.jpg",
-      "/products/catalog/pearce-grip-1911-finger-groove/img_7129.jpg"
+      "/products/catalog/pearce-grip-1911-finger-groove/pearce-grip-1911-finger-groove_hero_white.jpg"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "Verified from embossed marking: PEARCE GRIP INC. / MODEL PG-1911-1 / FITS COLT 1911 AND EQUIVALENTS.",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/pearce-grip-1911-finger-groove/img_7129.jpg"
+    ]
   },
   {
     "id": "tactical-folding-plate-adapter",
@@ -816,14 +895,16 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/tactical-folding-plate-adapter/IMG_7131.HEIC_09e62703_2K.png",
     "gallery": [
-      "/products/catalog/tactical-folding-plate-adapter/IMG_7131.HEIC_09e62703_2K.png",
-      "/products/catalog/tactical-folding-plate-adapter/img_7131.jpg",
-      "/products/catalog/tactical-folding-plate-adapter/img_7132.jpg"
+      "/products/catalog/tactical-folding-plate-adapter/IMG_7131.HEIC_09e62703_2K.png"
     ],
     "studioReady": true,
     "needsVerification": true,
     "verificationNote": "CONFIRM EXACT PRODUCT NAME & FUNCTION (looks like a folding display stand, paddle, or adjustable mount adapter).",
-    "status": "draft"
+    "status": "draft",
+    "sourceGallery": [
+      "/products/catalog/tactical-folding-plate-adapter/img_7131.jpg",
+      "/products/catalog/tactical-folding-plate-adapter/img_7132.jpg"
+    ]
   },
   {
     "id": "hilljak-quickie-loader",
@@ -849,15 +930,17 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/hilljak-quickie-loader/IMG_7134.HEIC_b35bf195_2K.png",
     "gallery": [
-      "/products/catalog/hilljak-quickie-loader/IMG_7134.HEIC_b35bf195_2K.png",
-      "/products/catalog/hilljak-quickie-loader/img_7134.jpg",
-      "/products/catalog/hilljak-quickie-loader/img_7133.jpg",
-      "/products/catalog/hilljak-quickie-loader/img_7136.jpg"
+      "/products/catalog/hilljak-quickie-loader/IMG_7134.HEIC_b35bf195_2K.png"
     ],
     "studioReady": true,
     "needsVerification": true,
     "verificationNote": "Confirm exact Hilljak model/caliber size (e.g., QL9 / QL1911 / QL22).",
-    "status": "draft"
+    "status": "draft",
+    "sourceGallery": [
+      "/products/catalog/hilljak-quickie-loader/img_7134.jpg",
+      "/products/catalog/hilljak-quickie-loader/img_7133.jpg",
+      "/products/catalog/hilljak-quickie-loader/img_7136.jpg"
+    ]
   },
   {
     "id": "warriorland-1911-iwb-holster",
@@ -884,15 +967,17 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/warriorland-1911-iwb-holster/IMG_7138.HEIC_a0968679_2K.png",
     "gallery": [
-      "/products/catalog/warriorland-1911-iwb-holster/IMG_7138.HEIC_a0968679_2K.png",
-      "/products/catalog/warriorland-1911-iwb-holster/img_7138.jpg",
-      "/products/catalog/warriorland-1911-iwb-holster/img_7139.jpg",
-      "/products/catalog/warriorland-1911-iwb-holster/img_7141.jpg"
+      "/products/catalog/warriorland-1911-iwb-holster/IMG_7138.HEIC_a0968679_2K.png"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "Verified from packaging label IMG_7141: X0030Z2MW7 / Colt 1911 Holster, IWB, Right Hand.",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/warriorland-1911-iwb-holster/img_7138.jpg",
+      "/products/catalog/warriorland-1911-iwb-holster/img_7139.jpg",
+      "/products/catalog/warriorland-1911-iwb-holster/img_7141.jpg"
+    ]
   },
   {
     "id": "rapid-loaders-rl1911",
@@ -917,13 +1002,14 @@ export const PRODUCTS: Product[] = [
       "pistol-accessories"
     ],
     "image": "/products/catalog/rapid-loaders-rl1911/img_7143.jpg",
-    "gallery": [
-      "/products/catalog/rapid-loaders-rl1911/img_7143.jpg"
-    ],
+    "gallery": [],
     "studioReady": false,
     "needsVerification": false,
     "verificationNote": "Verified from embossed text: RL1911 / RAPIDLOADERS.COM.",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/rapid-loaders-rl1911/img_7143.jpg"
+    ]
   },
   {
     "id": "stinger-mk2-magnetic-gun-mount",
@@ -951,25 +1037,27 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/stinger-mk2-magnetic-gun-mount/IMG_7148.HEIC_62c2bc5d_2K.png",
     "gallery": [
-      "/products/catalog/stinger-mk2-magnetic-gun-mount/IMG_7148.HEIC_62c2bc5d_2K.png",
-      "/products/catalog/stinger-mk2-magnetic-gun-mount/img_7148.jpg",
-      "/products/catalog/stinger-mk2-magnetic-gun-mount/img_7147.jpg"
+      "/products/catalog/stinger-mk2-magnetic-gun-mount/IMG_7148.HEIC_62c2bc5d_2K.png"
     ],
     "studioReady": true,
     "needsVerification": false,
     "verificationNote": "Verified from unit: STINGER MKII / www.TheStingerTools.com.",
-    "status": "ready"
+    "status": "ready",
+    "sourceGallery": [
+      "/products/catalog/stinger-mk2-magnetic-gun-mount/img_7148.jpg",
+      "/products/catalog/stinger-mk2-magnetic-gun-mount/img_7147.jpg"
+    ]
   },
   {
     "id": "tactical-cobra-belt-coyote",
     "sku": "BMG-BLT-001",
     "brand": "Generic / Tactical",
     "name": "Tactical Quick-Release Webbing Belt — Coyote Tan",
-    "spec": "Coyote Tan webbing / Matte Black buckle · Heavy-duty stiffened nylon webbing · Quick-release metal tactical buckle",
+    "spec": "Colors: Coyote Tan · Black · Green · Quick-release tactical buckle",
     "fitment": "Adjustable Tactical / Range & EDC Belt",
     "description": "Stiff, load-bearing coyote tan nylon webbing belt built to support holsters, magazine pouches, and range gear without sagging. Equipped with a rapid-release black Cobra-style dual-tab metal buckle for fast on/off security.",
     "bulletSpecs": [
-      "Color: Coyote Tan webbing / Matte Black buckle",
+      "Color Options: Coyote Tan, Black, Green",
       "Material: Heavy-duty stiffened nylon webbing",
       "Buckle: Quick-release metal tactical buckle",
       "Use: Holster carry, range & everyday duty"
@@ -982,13 +1070,34 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/tactical-cobra-belt-coyote/IMG_7149.HEIC_0c9042e5_2K.png",
     "gallery": [
-      "/products/catalog/tactical-cobra-belt-coyote/IMG_7149.HEIC_0c9042e5_2K.png",
-      "/products/catalog/tactical-cobra-belt-coyote/img_7149.jpg"
+      "/products/catalog/tactical-cobra-belt-coyote/IMG_7149.HEIC_0c9042e5_2K.png"
     ],
     "studioReady": true,
     "needsVerification": true,
     "verificationNote": "Confirm belt width (1.5\" vs 1.75\") and waist sizing/length options.",
-    "status": "draft"
+    "status": "draft",
+    "sourceGallery": [
+      "/products/catalog/tactical-cobra-belt-coyote/img_7149.jpg"
+    ],
+    "variants": [
+      {
+        "name": "Color",
+        "options": [
+          {
+            "label": "Coyote Tan",
+            "swatch": "#b5956b"
+          },
+          {
+            "label": "Black",
+            "swatch": "#1a1a1c"
+          },
+          {
+            "label": "Green",
+            "swatch": "#4a5d3f"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "highwild-shooting-rest-bag-front",
@@ -1016,13 +1125,15 @@ export const PRODUCTS: Product[] = [
     ],
     "image": "/products/catalog/highwild-shooting-rest-bag-front/IMG_7150.HEIC_db7ce673_2K.png",
     "gallery": [
-      "/products/catalog/highwild-shooting-rest-bag-front/IMG_7150.HEIC_db7ce673_2K.png",
-      "/products/catalog/highwild-shooting-rest-bag-front/img_7150.jpg"
+      "/products/catalog/highwild-shooting-rest-bag-front/IMG_7150.HEIC_db7ce673_2K.png"
     ],
     "studioReady": true,
     "needsVerification": true,
     "verificationNote": "Confirm whether sold unfilled/filled and whether bundled as a 2-piece set with IMG_7152/7153 rear bag.",
-    "status": "draft"
+    "status": "draft",
+    "sourceGallery": [
+      "/products/catalog/highwild-shooting-rest-bag-front/img_7150.jpg"
+    ]
   },
   {
     "id": "highwild-shooting-rest-bag-rear",
@@ -1049,16 +1160,23 @@ export const PRODUCTS: Product[] = [
       "shooting-sticks"
     ],
     "image": "/products/catalog/highwild-shooting-rest-bag-rear/img_7152.jpg",
-    "gallery": [
-      "/products/catalog/highwild-shooting-rest-bag-rear/img_7152.jpg",
-      "/products/catalog/highwild-shooting-rest-bag-rear/img_7153.jpg"
-    ],
+    "gallery": [],
     "studioReady": false,
     "needsVerification": true,
     "verificationNote": "Confirm whether sold separately or bundled as a 2-piece set with IMG_7150 front bag.",
-    "status": "draft"
+    "status": "draft",
+    "sourceGallery": [
+      "/products/catalog/highwild-shooting-rest-bag-rear/img_7152.jpg",
+      "/products/catalog/highwild-shooting-rest-bag-rear/img_7153.jpg"
+    ]
   }
 ];
+
+/**
+ * Public storefront catalog — ONLY products with clean studio white-BG photos.
+ * Raw countertop photos are kept in `sourceGallery` for admin reference only.
+ */
+export const PRODUCTS: Product[] = ALL_PRODUCTS.filter((p) => p.studioReady);
 
 export const byId = (id: string): Product | undefined =>
   PRODUCTS.find((p) => p.id === id);

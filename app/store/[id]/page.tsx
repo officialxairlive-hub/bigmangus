@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import EnquireButton from "@/components/EnquireButton";
+import ProductActionsWithVariants from "@/components/ProductActionsWithVariants";
 import ProductGallery from "@/components/ProductGallery";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { ArrowIcon, CallIcon } from "@/components/icons";
+import { ArrowIcon } from "@/components/icons";
 import { PRODUCTS, byId, inFamily, FAMILY_LABELS } from "@/lib/products";
 import { categoryHrefForFamily } from "@/lib/categories";
-import { BRAND } from "@/lib/site";
 import s from "@/styles/storefront.module.css";
 
 export function generateStaticParams() {
@@ -102,19 +101,12 @@ export default async function ProductPage({
               </p>
             )}
 
-            <div className={s.pdpActions}>
-              <EnquireButton id={product.id} name={product.name} />
-              <a className={s.pdpCall} href={BRAND.phoneHref}>
-                <CallIcon className={s.pdpCallGlyph} />
-                Call {BRAND.phone}
-              </a>
-            </div>
-
-            <p className={s.pdpHandoff}>
-              Pressing the button opens WhatsApp with{" "}
-              <strong>Ref {product.sku || product.id}</strong> already written into the
-              message, so we know exactly which piece you mean.
-            </p>
+            <ProductActionsWithVariants
+              id={product.id}
+              refCode={product.sku || product.id}
+              name={product.name}
+              variants={product.variants}
+            />
 
             <dl className={s.specTable}>
               <div className={s.specRow}>

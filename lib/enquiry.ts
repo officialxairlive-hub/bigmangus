@@ -17,11 +17,21 @@ export const waNumber = (): string => {
 export const waHref = waNumber();
 
 /** The exact wording the client asked for, with the two facts we actually know. */
-export const enquiryMessage = (name: string, id: string): string =>
-  `Hello ${BRAND.name}, I want to enquire for this product with this ID: ${id} (${name})`;
+export const enquiryMessage = (
+  name: string,
+  id: string,
+  optionsSummary?: string,
+): string => {
+  const base = `Hello ${BRAND.name}, I want to enquire for this product with this ID: ${id} (${name})`;
+  return optionsSummary ? `${base} — ${optionsSummary}` : base;
+};
 
-export const enquiryLink = (name: string, id: string): string =>
-  `https://wa.me/${waHref}?text=${encodeURIComponent(enquiryMessage(name, id))}`;
+export const enquiryLink = (
+  name: string,
+  id: string,
+  optionsSummary?: string,
+): string =>
+  `https://wa.me/${waHref}?text=${encodeURIComponent(enquiryMessage(name, id, optionsSummary))}`;
 
 /** A general enquiry, when no single product is in play. */
 export const generalEnquiryLink = (subject?: string): string =>

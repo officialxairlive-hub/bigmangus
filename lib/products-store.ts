@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { PRODUCTS, type Product } from "./products";
+import { ALL_PRODUCTS, type Product } from "./products";
 
 /**
  * Browser-local overlay store for /admin/inventory — follows the exact same
@@ -45,7 +45,7 @@ function write(key: string, value: unknown): void {
 }
 
 export function isShippedProduct(id: string): boolean {
-  return PRODUCTS.some((p) => p.id === id);
+  return ALL_PRODUCTS.some((p) => p.id === id);
 }
 
 export function isHiddenProduct(id: string): boolean {
@@ -69,7 +69,7 @@ export function readProducts(includeHidden = false): Product[] {
   const edited = read<Record<string, Product>>(EDITED, {});
   const hidden = new Set(read<string[]>(HIDDEN, []));
 
-  const built = PRODUCTS.filter((p) => includeHidden || !hidden.has(p.id)).map(
+  const built = ALL_PRODUCTS.filter((p) => includeHidden || !hidden.has(p.id)).map(
     (p) => edited[p.id] ?? p
   );
 
@@ -163,7 +163,7 @@ export function useProducts(includeHidden = false): Product[] {
   const snapshot = useSyncExternalStore(
     subscribe,
     () => JSON.stringify(readProducts(includeHidden)),
-    () => JSON.stringify(PRODUCTS)
+    () => JSON.stringify(ALL_PRODUCTS)
   );
   return useMemo(() => JSON.parse(snapshot) as Product[], [snapshot]);
 }
@@ -244,6 +244,16 @@ export function exportProductsTs(list: Product[]): string {
 
 export type ProductStatus = "draft" | "ready" | "published";
 
+export type ProductVariantOption = {
+  label: string;
+  swatch?: string;
+};
+
+export type ProductVariantGroup = {
+  name: string;
+  options: ProductVariantOption[];
+};
+
 export type Product = {
   id: string;
   sku?: string;
@@ -254,11 +264,13 @@ export type Product = {
   price?: string;
   description?: string;
   bulletSpecs?: string[];
+  variants?: ProductVariantGroup[];
   family: ProductFamily;
   type: string;
   cats: string[];
   image: string;
   gallery?: string[];
+  sourceGallery?: string[];
   studioReady?: boolean;
   needsVerification?: boolean;
   verificationNote?: string;
@@ -291,7 +303,9 @@ export const inr = (n: number): string => {
   return \`₹\${rest},\${last3}\`;
 };
 
-export const PRODUCTS: Product[] = ${JSON.stringify(list, null, 2)};
+export const ALL_PRODUCTS: Product[] = ${JSON.stringify(list, null, 2)};
+
+export const PRODUCTS: Product[] = ALL_PRODUCTS.filter((p) => p.studioReady);
 
 export const byId = (id: string): Product | undefined =>
   PRODUCTS.find((p) => p.id === id);
